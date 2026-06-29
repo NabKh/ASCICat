@@ -1,0 +1,204 @@
+# Global production shares per element, percentage, 2024-2025 averages.
+#
+# Source: USGS Mineral Commodity Summaries 2025 (Country Production tables).
+# For elements without USGS-published shares (some REEs, Os) we use the
+# best available trade-data estimate; entries are flagged with `_estimated: true`.
+#
+# Each element's shares should sum to ~100. The HHI computer normalises if not.
+# Refresh annually via ascicat/prices/fetch_usgs.py.
+
+snapshot_year: 2026
+unit: percent
+
+shares:
+  # Platinum-group metals - South-Africa-dominated
+  Pt:
+    South Africa: 71
+    Russia: 11
+    Zimbabwe: 8
+    Canada: 4
+    United States: 3
+    Other: 3
+  Pd:
+    Russia: 38
+    South Africa: 37
+    Canada: 9
+    United States: 7
+    Zimbabwe: 4
+    Other: 5
+  Rh:
+    South Africa: 81
+    Russia: 11
+    Zimbabwe: 6
+    United States: 1
+    Other: 1
+  Ir:
+    South Africa: 85
+    Russia: 8
+    Zimbabwe: 5
+    United States: 1
+    Other: 1
+  Ru:
+    South Africa: 80
+    Russia: 12
+    Zimbabwe: 5
+    United States: 2
+    Other: 1
+  Os:
+    South Africa: 80
+    Russia: 12
+    Zimbabwe: 6
+    Other: 2
+    _estimated: true
+
+  # Battery / catalysis transition metals
+  Co:
+    Democratic Republic of the Congo: 70
+    Indonesia: 10
+    Russia: 5
+    Australia: 4
+    Canada: 4
+    Other: 7
+  Ni:
+    Indonesia: 50
+    Philippines: 13
+    Russia: 9
+    New Caledonia: 6
+    Australia: 6
+    Canada: 5
+    Other: 11
+  Cu:
+    Chile: 25
+    Peru: 11
+    China: 9
+    Democratic Republic of the Congo: 9
+    United States: 6
+    Russia: 4
+    Australia: 4
+    Mexico: 3
+    Other: 29
+  Mn:
+    South Africa: 36
+    Gabon: 18
+    Australia: 13
+    China: 7
+    Other: 26
+
+  # Refractory / specialty
+  Mo:
+    China: 38
+    Chile: 22
+    United States: 14
+    Peru: 12
+    Mexico: 6
+    Other: 8
+  W:
+    China: 81
+    Vietnam: 4
+    Russia: 2
+    North Korea: 2
+    Other: 11
+  V:
+    China: 70
+    Russia: 18
+    South Africa: 6
+    Brazil: 4
+    Other: 2
+  Ti:
+    China: 32
+    Australia: 17
+    Mozambique: 10
+    South Africa: 9
+    Other: 32
+  Nb:
+    Brazil: 92
+    Canada: 7
+    Other: 1
+  Ta:
+    Democratic Republic of the Congo: 38
+    Brazil: 17
+    Rwanda: 14
+    Nigeria: 7
+    China: 7
+    Other: 17
+
+  # Battery
+  Li:
+    Australia: 47
+    Chile: 22
+    China: 18
+    Argentina: 5
+    Other: 8
+
+  # Critical p-block / minor metals
+  Ga:
+    China: 98
+    Russia: 1
+    Other: 1
+  Ge:
+    China: 60
+    Russia: 27
+    United States: 6
+    Other: 7
+  In:
+    China: 56
+    South Korea: 20
+    Japan: 10
+    Canada: 5
+    Other: 9
+  Bi:
+    China: 76
+    Laos: 8
+    South Korea: 5
+    Mexico: 4
+    Other: 7
+  Sb:
+    China: 52
+    Tajikistan: 23
+    Russia: 6
+    Burma: 5
+    Other: 14
+
+  # Bulk metals - diversified, low concentration
+  Fe:
+    Australia: 36
+    Brazil: 17
+    China: 13
+    India: 10
+    Russia: 4
+    Other: 20
+  Al:  # bauxite production
+    Australia: 27
+    Guinea: 22
+    China: 17
+    Brazil: 10
+    Indonesia: 7
+    Other: 17
+  Au:
+    China: 11
+    Russia: 11
+    Australia: 10
+    United States: 9
+    Canada: 6
+    Other: 53
+
+  # Selected rare-earth elements (REEs) - China-dominated supply
+  Nd:
+    China: 60
+    Australia: 12
+    United States: 16
+    Myanmar: 9
+    Other: 3
+  Dy:
+    China: 88
+    Other: 12
+  Tb:
+    China: 88
+    Other: 12
+
+  # Light s-block metals (Mg) - concentrated in China
+  Mg:
+    China: 87
+    United States: 7
+    Israel: 2
+    Other: 4

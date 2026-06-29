@@ -1,0 +1,60 @@
+# Citation metadata for ASCICat.
+#
+# This file follows the Citation File Format (CFF) v1.2.0 and is
+# rendered automatically on the GitHub repository's "Cite this
+# repository" button. Update the `version` and `date-released` fields
+# at every tagged release; the journal article reference under
+# `preferred-citation` should be filled in once the accompanying
+# manuscript is accepted.
+
+cff-version: 1.2.0
+title: "ASCICat: Activity-Stability-Cost Integrated Catalyst Discovery"
+message: "If you use ASCICat in academic work, please cite both the software and the accompanying article."
+type: software
+authors:
+  - given-names: Nabil
+    family-names: Khossossi
+    email: n.khossossi@edu.umi.ac.ma
+    affiliation: "Université Moulay Ismail, Faculté des Sciences"
+    # orcid: "https://orcid.org/0000-0002-XXXX-XXXX"
+identifiers:
+  - type: url
+    value: "https://github.com/NabKh/ASCICat"
+    description: "Source code repository"
+repository-code: "https://github.com/NabKh/ASCICat"
+url: "https://github.com/NabKh/ASCICat"
+abstract: >-
+  ASCICat ranks electrocatalyst candidates by combining three pillars
+  - Activity, Stability, and Cost - into one transparent, weighted
+  composite index (φ_ASCI). The package provides a pluggable-descriptor
+  architecture with literature-grounded scoring functions across HER,
+  OER, ORR, CO2RR (4 pathways), and NRR; bundled USGS / Johnson Matthey
+  price snapshots; HHI supply-concentration computation; US 2025 + EU
+  CRM 2023 critical-mineral flags; and uncertainty propagation through
+  ranking via descriptor-σ and weight-σ bootstrap.
+keywords:
+  - electrocatalysis
+  - catalyst-screening
+  - multi-objective-optimization
+  - density-functional-theory
+  - hydrogen-evolution-reaction
+  - oxygen-evolution-reaction
+  - oxygen-reduction-reaction
+  - CO2-reduction
+  - nitrogen-reduction
+  - Pourbaix
+  - critical-minerals
+license: MIT
+version: 1.0.0
+date-released: "2026-06-16"
+
+# preferred-citation will be filled when the accompanying manuscript is accepted.
+# preferred-citation:
+#   type: article
+#   authors:
+#     - given-names: Nabil
+#       family-names: Khossossi
+#   title: "..."
+#   journal: "..."
+#   year: 2026
+#   doi: "10.XXXX/..."

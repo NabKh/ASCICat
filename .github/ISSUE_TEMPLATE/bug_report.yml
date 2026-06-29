@@ -1,0 +1,56 @@
+name: Bug report
+description: A reproducible incorrect behaviour in ASCICat
+title: "bug: <one-line summary>"
+labels: ["bug"]
+
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A concise description of the bug.
+      placeholder: "When I rank an HER candidate dataframe with all-NaN dG_H, …"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: Minimal reproducer
+      description: Smallest Python snippet that reproduces the issue.
+      render: python
+      placeholder: |
+        import pandas as pd
+        from ascicat import ASCICalculator, get_default_config
+        cfg = get_default_config("HER")
+        df = pd.DataFrame({...})
+        ASCICalculator(cfg).rank(df)
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: ASCICat version
+      placeholder: "2.0.0a0"
+    validations:
+      required: true
+
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      placeholder: "3.12.1"
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "Ubuntu 22.04 / macOS 14 / …"

@@ -1,0 +1,46 @@
+# --------------------------------------------------------------------------
+# ASCICat — files that should never enter version control.
+# Curated to this project's actual stack: a pip-installable package tested
+# with pytest + hypothesis, linted with ruff, type-checked with mypy, with
+# tutorial notebooks and a PyQt GUI. Documentation lives in the separate
+# ASCICat_docs repository, so nothing doc-related is tracked here.
+# --------------------------------------------------------------------------
+
+# Python bytecode and the C extensions matplotlib/scipy pull in
+__pycache__/
+*.py[cod]
+*.so
+
+# Packaging output from `python -m build` / `pip install -e .`
+build/
+dist/
+*.egg-info/
+
+# Local virtual environments (we don't pin one; contributors pick their own)
+.venv/
+venv/
+env/
+
+# Test, coverage and property-testing state
+.pytest_cache/
+.hypothesis/          # hypothesis example database from the descriptor tests
+.coverage
+coverage.xml
+htmlcov/
+
+# Static-analysis caches
+.ruff_cache/
+.mypy_cache/
+
+# Jupyter checkpoints from the tutorials/ notebooks
+.ipynb_checkpoints/
+
+# GUI export: written by the "interactive 3D" button at runtime, never shipped
+ascicat/_interactive_3d.html
+
+# Editor and OS noise
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

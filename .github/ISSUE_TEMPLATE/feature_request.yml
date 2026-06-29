@@ -1,0 +1,29 @@
+name: Feature request
+description: Propose a new descriptor / reaction / scoring function / capability
+title: "feat: <one-line summary>"
+labels: ["enhancement"]
+
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Scientific motivation
+      description: >
+        Why is this needed? Cite the literature where the proposed
+        descriptor / reaction / scoring shape is established.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: >
+        Sketch the API or numerical behaviour. If this is a new built-in
+        reaction default, list every descriptor + the parameter values +
+        the DOI for each.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

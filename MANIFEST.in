@@ -1,0 +1,45 @@
+# Source-distribution manifest. Anything that should ship inside the
+# `pip install ascicat` tarball but isn't auto-detected by the wheel
+# packager has to be listed here.
+#
+# Wheels (binary `.whl`) include data files via
+# `[tool.setuptools.package-data]` in `pyproject.toml`. Sdists go through
+# this MANIFEST.in.
+
+include README.md
+include LICENSE
+include CHANGELOG.md
+include CITATION.cff
+include CONTRIBUTING.md
+include CODE_OF_CONDUCT.md
+include MAINTAINING.md
+include pyproject.toml
+
+# Bundled snapshot data for the prices module
+recursive-include ascicat/prices *.yaml
+
+# Bundled package assets (logo for GUI window icon and header)
+recursive-include ascicat/assets *.png
+
+# Repo-root logo (rendered in README, sphinx site, and PyPI long description)
+recursive-include logo *.png
+
+# Tutorials ship in the sdist so that examples in the README and the
+# `ascicat examples` subcommand have a discoverable on-disk reference
+recursive-include tutorials *.py *.ipynb
+
+# Tests ship in the sdist so users can verify their install
+recursive-include tests *.py
+
+# Case studies — data CSVs, YAML configs, and config builders.
+# Ship in sdist for reproducibility.
+recursive-include case_studies *.md *.py *.yaml *.csv
+
+# Exclusions
+global-exclude *.py[cod]
+global-exclude __pycache__
+global-exclude *.so
+global-exclude .DS_Store
+global-exclude .pytest_cache
+global-exclude .coverage
+global-exclude *.egg-info

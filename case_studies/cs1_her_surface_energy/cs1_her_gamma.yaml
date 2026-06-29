@@ -1,0 +1,80 @@
+name: HER
+pathway: acid
+equilibrium_potential: 0.0
+operating_conditions:
+  U_op_V_RHE: 0.0
+  pH_op: 0.0
+  T_K: 298.15
+pillars:
+  activity:
+    name: activity
+    descriptors:
+    - name: DFT_ads_E
+      units: eV
+      scoring: volcano_linear
+      params:
+        x_star: -0.27
+        sigma: 0.15
+      direction: volcano
+      uncertainty_column: null
+      description: "DFT H-adsorption energy on bimetallic surfaces (GPAW + BEEF-vdW,\
+        \ \u0394E convention). Sabatier optimum at -0.27 eV; \u03C3 = 0.15 eV tolerance\
+        \ per Greeley-N\xF8rskov 2006 PNAS."
+      references:
+      - Greeley, J. et al. Nat. Mater. 5, 909 (2006)
+      - "N\xF8rskov, J. K. et al. J. Electrochem. Soc. 152, J23 (2005)"
+      - "Oguz, I. C. et al. (2025) \u2014 bimetallic HER dataset"
+    aggregator: weighted_sum
+    aggregator_weights:
+    - 1.0
+    guards: []
+  stability:
+    name: stability
+    descriptors:
+    - name: surface_energy
+      units: J/m^2
+      scoring: inverse_linear
+      params:
+        x_min: 0.1
+        x_max: 5.0
+      direction: lower_better
+      uncertainty_column: null
+      description: "Thermodynamic surface energy \u03B3; vacuum-side; legacy default.\
+        \ Inverse-linear on [0.1, 5] J/m\xB2."
+      references:
+      - Tran, R. et al. Sci. Data 3, 160080 (2016)
+      - Vitos, L. et al. Surf. Sci. 411, 186 (1998)
+    aggregator: weighted_sum
+    aggregator_weights:
+    - 1.0
+    guards: []
+  cost:
+    name: cost
+    descriptors:
+    - name: Cost
+      units: USD/kg
+      scoring: lower_is_better_log
+      params:
+        x_min: 0.5
+        x_max: 200000.0
+      direction: lower_better
+      uncertainty_column: null
+      description: "Composition-weighted material cost (USGS MCS 2024 element prices,\
+        \ atomic-fraction averaging \u2014 pre-computed in the Oguz 2025 dataset).\
+        \ Log-normalised on [$0.5, $200 000]/kg."
+      references:
+      - USGS Mineral Commodity Summaries 2024
+      - Vesborg & Jaramillo, RSC Adv. 2, 7933 (2012)
+    aggregator: weighted_sum
+    aggregator_weights:
+    - 1.0
+    guards: []
+default_weights:
+- 0.3333333333333333
+- 0.3333333333333333
+- 0.3333333333333333
+description: "CS1 \u2014 HER acidic, BEEF-vdW \u0394E convention. Baseline reproducing\
+  \ Oguz 2025 ranking."
+references:
+- Greeley, J. et al. Nat. Mater. 5, 909 (2006)
+- Oguz, I. C. et al. (2025)

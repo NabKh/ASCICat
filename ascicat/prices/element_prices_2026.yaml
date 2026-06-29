@@ -1,0 +1,85 @@
+# Element prices, USD/kg - 2025-2026 rolling averages, rounded.
+#
+# Sources
+# -------
+# - USGS Mineral Commodity Summaries 2025 (https://pubs.usgs.gov/publication/mcs2025)
+# - Johnson Matthey PGM Market Report 2025 (Pt, Pd, Rh, Ru, Ir, Os)
+# - London Metal Exchange (LME) base metals
+# - Argus / Asian Metal for minor metals (REEs, Ga, Ge, In)
+#
+# Refresh policy: re-run ascicat/prices/fetch_usgs.py annually and commit the result.
+# Values here are *snapshot defaults*; for paper figures users should record
+# the snapshot year alongside their analysis (already supported via the
+# ReactionConfig description / references fields).
+
+snapshot_year: 2026
+currency: USD
+basis: per kilogram of refined metal
+
+prices:
+  # 3d transition metals
+  Sc: 5500
+  Ti: 10
+  V: 30
+  Cr: 9
+  Mn: 2
+  Fe: 0.5
+  Co: 33
+  Ni: 18
+  Cu: 9
+  Zn: 3
+
+  # 4d transition metals
+  Y: 30
+  Zr: 35
+  Nb: 30
+  Mo: 25
+  Ru: 15000
+  Rh: 150000
+  Pd: 30000
+  Ag: 900
+  Cd: 4
+
+  # 5d transition metals
+  Hf: 1500
+  Ta: 220
+  W: 30
+  Re: 3000
+  Os: 13000
+  Ir: 160000
+  Pt: 32000      # ~$995/oz, Johnson Matthey 2025 avg
+  Au: 85000      # ~$2,640/oz, 2025-26 rolling avg (LBMA/JM); was 60000 (~$1,866/oz), ~25% low
+
+  # p-block (catalysis-relevant)
+  Al: 2.5
+  Ga: 350
+  Ge: 1500
+  In: 300
+  Sn: 25
+  Sb: 15
+  Pb: 2
+  Bi: 15
+
+  # s-block (occasional)
+  Li: 30
+  Na: 3
+  K: 1
+  Mg: 3
+  Ca: 0.2
+
+  # main-group non-metals (for completeness)
+  C: 1   # graphite
+  P: 4
+  S: 0.1
+
+  # selected lanthanides (rare-earth elements) - averaged over typical
+  # purity grades; refresh from Argus / Asian Metal for fine-grained data
+  La: 5
+  Ce: 5
+  Nd: 110
+  Sm: 35
+  Eu: 30
+  Gd: 35
+  Tb: 1500
+  Dy: 350
+  Yb: 25

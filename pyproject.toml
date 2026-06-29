@@ -1,0 +1,140 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ascicat"
+version = "1.0.0"
+description = "ASCICat: Activity-Stability-Cost integrated electrocatalyst screening"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Nabil Khossossi", email = "n.khossossi@edu.umi.ac.ma" },
+]
+keywords = [
+    "electrocatalysis",
+    "catalyst-screening",
+    "multi-objective-optimization",
+    "DFT",
+    "materials-discovery",
+    "Pourbaix",
+    "HER",
+    "OER",
+    "ORR",
+    "CO2RR",
+    "NRR",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=1.23",
+    "pandas>=2.0",
+    "pyyaml>=6.0",
+    "scipy>=1.10",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "hypothesis>=6.80",
+    "ruff>=0.4",
+    "mypy>=1.7",
+]
+notebooks = [
+    "jupyter>=1.0",
+    "matplotlib>=3.7",
+    "plotly>=5.18",
+]
+gui = [
+    "PyQt5>=5.15",
+    "matplotlib>=3.7",
+]
+prices-live = [
+    "requests>=2.31",
+]
+
+[project.scripts]
+ascicat = "ascicat.cli:main"
+
+[project.urls]
+"Homepage" = "https://github.com/NabKh/ASCICat"
+"Source" = "https://github.com/NabKh/ASCICat"
+"Issues" = "https://github.com/NabKh/ASCICat/issues"
+
+[tool.setuptools.packages.find]
+include = ["ascicat*"]
+exclude = ["tests*", "tutorials*"]
+
+[tool.setuptools.package-data]
+ascicat = [
+    "prices/*.yaml",
+    "reactions/*.yaml",
+    "assets/*.png",
+]
+
+[tool.pytest.ini_options]
+minversion = "7.4"
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning:pkg_resources",
+]
+
+[tool.coverage.run]
+source = ["ascicat"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "W",   # pycodestyle warnings
+    "I",   # isort
+    "N",   # pep8-naming
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+]
+ignore = [
+    "E501",  # handled by formatter
+    "N803",  # allow physics-style argument names (e.g. dG_H, ΔG)
+    "N806",  # allow physics-style local names (e.g. ΔG_pbx)
+]
+
+[tool.mypy]
+python_version = "3.10"
+strict = false
+warn_redundant_casts = true
+warn_unused_ignores = true
+ignore_missing_imports = true

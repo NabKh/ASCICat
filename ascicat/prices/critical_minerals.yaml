@@ -1,0 +1,67 @@
+# Critical-mineral flags for catalysis-relevant elements.
+#
+# us_critical_2025: appears on the U.S. 2025 Final List of Critical Minerals
+#   (USGS / DOI, OFR2025-1047, https://pubs.usgs.gov/publication/ofr20251047)
+# eu_crm_2023: appears on the EU Critical Raw Materials list 2023
+#   (https://single-market-economy.ec.europa.eu/sectors/raw-materials/areas-specific-interest/critical-raw-materials_en)
+#
+# Both lists evolve; refresh annually. The `is_us_critical_2025` column
+# emitted by ASCICat reactions reads from this file.
+
+snapshot_year: 2026
+
+elements:
+  Sc: { us_critical_2025: true,  eu_crm_2023: true }
+  Ti: { us_critical_2025: true,  eu_crm_2023: true }
+  V:  { us_critical_2025: true,  eu_crm_2023: true }
+  Cr: { us_critical_2025: true,  eu_crm_2023: false }
+  Mn: { us_critical_2025: true,  eu_crm_2023: true }
+  Fe: { us_critical_2025: false, eu_crm_2023: false }
+  Co: { us_critical_2025: true,  eu_crm_2023: true }
+  Ni: { us_critical_2025: true,  eu_crm_2023: true }
+  Cu: { us_critical_2025: true,  eu_crm_2023: true }
+  Zn: { us_critical_2025: true,  eu_crm_2023: false }
+
+  Y:  { us_critical_2025: true,  eu_crm_2023: true }
+  Zr: { us_critical_2025: true,  eu_crm_2023: false }
+  Nb: { us_critical_2025: true,  eu_crm_2023: true }
+  Mo: { us_critical_2025: false, eu_crm_2023: false }
+  Ru: { us_critical_2025: true,  eu_crm_2023: true }
+  Rh: { us_critical_2025: true,  eu_crm_2023: true }
+  Pd: { us_critical_2025: true,  eu_crm_2023: true }
+  Ag: { us_critical_2025: true,  eu_crm_2023: false }
+
+  Hf: { us_critical_2025: true,  eu_crm_2023: true }
+  Ta: { us_critical_2025: true,  eu_crm_2023: true }
+  W:  { us_critical_2025: true,  eu_crm_2023: true }
+  Re: { us_critical_2025: true,  eu_crm_2023: false }
+  Os: { us_critical_2025: true,  eu_crm_2023: true }
+  Ir: { us_critical_2025: true,  eu_crm_2023: true }
+  Pt: { us_critical_2025: true,  eu_crm_2023: true }
+  Au: { us_critical_2025: false, eu_crm_2023: false }
+
+  Al: { us_critical_2025: true,  eu_crm_2023: true }   # bauxite
+  Ga: { us_critical_2025: true,  eu_crm_2023: true }
+  Ge: { us_critical_2025: true,  eu_crm_2023: true }
+  In: { us_critical_2025: true,  eu_crm_2023: false }
+  Sn: { us_critical_2025: true,  eu_crm_2023: false }
+  Sb: { us_critical_2025: true,  eu_crm_2023: true }
+  Pb: { us_critical_2025: true,  eu_crm_2023: false }  # Pb added to the US 2025 Final List
+  Bi: { us_critical_2025: true,  eu_crm_2023: true }
+
+  Li: { us_critical_2025: true,  eu_crm_2023: true }
+  Na: { us_critical_2025: false, eu_crm_2023: false }
+  K:  { us_critical_2025: false, eu_crm_2023: false }
+  Mg: { us_critical_2025: true,  eu_crm_2023: true }
+  Ca: { us_critical_2025: false, eu_crm_2023: false }
+
+  # Light/heavy rare earths - flagged collectively in EU; individually US.
+  La: { us_critical_2025: true,  eu_crm_2023: true }
+  Ce: { us_critical_2025: true,  eu_crm_2023: true }
+  Nd: { us_critical_2025: true,  eu_crm_2023: true }
+  Sm: { us_critical_2025: true,  eu_crm_2023: true }
+  Eu: { us_critical_2025: true,  eu_crm_2023: true }
+  Gd: { us_critical_2025: true,  eu_crm_2023: true }
+  Tb: { us_critical_2025: true,  eu_crm_2023: true }
+  Dy: { us_critical_2025: true,  eu_crm_2023: true }
+  Yb: { us_critical_2025: true,  eu_crm_2023: true }

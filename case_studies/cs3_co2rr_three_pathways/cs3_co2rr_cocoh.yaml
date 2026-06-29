@@ -1,0 +1,78 @@
+name: CO2RR
+pathway: COCOH
+equilibrium_potential: 0.08
+operating_conditions:
+  U_op_V_RHE: -0.5
+  pH_op: 7.0
+  T_K: 298.15
+pillars:
+  activity:
+    name: activity
+    descriptors:
+    - name: DFT_ads_E
+      units: eV
+      scoring: volcano_linear
+      params:
+        x_star: -0.32
+        sigma: 0.15
+      direction: volcano
+      uncertainty_column: null
+      description: "CO2RR via *COCOH: \u0394E adsorption energy of the rate-determining\
+        \ intermediate (BEEF-vdW). Sabatier apex at -0.32 eV per Peterson-N\xF8rskov\
+        \ 2010."
+      references:
+      - "Peterson, A. A. & N\xF8rskov, J. K. J. Phys. Chem. Lett. 1, 3192 (2010)"
+      - "Shuaibi, M. et al. (2024) \u2014 OCx24 dataset (DFT calculations)"
+    aggregator: weighted_sum
+    aggregator_weights:
+    - 1.0
+    guards: []
+  stability:
+    name: stability
+    descriptors:
+    - name: surface_energy
+      units: J/m^2
+      scoring: inverse_linear
+      params:
+        x_min: 0.1
+        x_max: 5.0
+      direction: lower_better
+      uncertainty_column: null
+      description: "Thermodynamic surface energy \u03B3; vacuum-side; legacy default.\
+        \ Inverse-linear on [0.1, 5] J/m\xB2."
+      references:
+      - Tran, R. et al. Sci. Data 3, 160080 (2016)
+      - Vitos, L. et al. Surf. Sci. 411, 186 (1998)
+    aggregator: weighted_sum
+    aggregator_weights:
+    - 1.0
+    guards: []
+  cost:
+    name: cost
+    descriptors:
+    - name: Cost
+      units: USD/kg
+      scoring: lower_is_better_log
+      params:
+        x_min: 0.5
+        x_max: 200000.0
+      direction: lower_better
+      uncertainty_column: null
+      description: Composition-weighted material cost (USGS MCS 2024 element prices;
+        pre-computed in the OCx24-derived dataset).
+      references:
+      - USGS Mineral Commodity Summaries 2024
+      - Vesborg & Jaramillo, RSC Adv. 2, 7933 (2012)
+    aggregator: weighted_sum
+    aggregator_weights:
+    - 1.0
+    guards: []
+default_weights:
+- 0.3333333333333333
+- 0.3333333333333333
+- 0.3333333333333333
+description: "CO2RR-C\u2082 (12e\u207B \u2014 C\u2082H\u2084/C\u2082H\u2085OH via\
+  \ C\u2013C coupling)"
+references:
+- "Peterson, A. A. & N\xF8rskov, J. K. J. Phys. Chem. Lett. 1, 3192 (2010)"
+- "Shuaibi, M. et al. (2024) \u2014 OCx24 dataset"
