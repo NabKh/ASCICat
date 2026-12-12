@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12
+
+Corrections and additions made while preparing the research article.
+Rankings of the case studies change slightly (see `case_studies/README.md`).
+
+### Fixed
+- Selection probability `prob_top{k}`: a draw counts only if the candidate's
+  score is defined, and exact ties are broken at random, so the column sums
+  to at most k. New column `frac_nan`.
+- Descriptor-uncertainty bootstrap: a missing σ for a defined value now raises
+  instead of being read as zero; descriptors scored on a log scale (prices,
+  rates) are perturbed log-normally and stay positive.
+- Scoring-range bootstrap: docstring matches the mean-one log-normal
+  multiplier; parameters equal to zero are reported; fallbacks are counted in
+  `result.attrs["n_fallback"]`.
+- Entropy weights are computed on min-max normalised columns
+  (`normalize=False` restores the 1.0 behaviour).
+- Non-finite weights and scorer parameters are rejected; numeric strings in
+  YAML parameters (`1e5`) are read as numbers.
+- Price table: values checked against USGS Mineral Commodity Summaries 2025
+  (2024 estimates); Mo, Re, Sb, Bi, Ge, V and others corrected. Critical-mineral
+  flags: Os is not on the US 2025 list; graphite (C), phosphate (P) and
+  potash (K) added. Production shares without an MCS table are flagged
+  as estimates.
+- Wrong or unresolvable references removed or corrected; physics of several
+  docstrings corrected (surface-energy argument, *OCHO binds through O,
+  US 2025 status of Cu, Ag, Bi, Sn, Pb); design choices labelled as such.
+
+### Added
+- `ascicat.prices.composition`: composition parsing and mass-fraction-weighted
+  price, HHI (most concentrated constituent, or mass-weighted) and
+  critical-mineral flags for any material; `enrich_dataframe` accepts
+  formulas (`composition_column=`).
+
 ## [1.0.0] - 2026-06-16
 
 First public release of ASCICat, accompanying the research article.
@@ -96,13 +130,13 @@ First public release of ASCICat, accompanying the research article.
 - `upgrade_legacy_config(legacy_cfg)` - duck-typed adapter that wraps
   any single-descriptor screening config of shape
   `(activity_descriptor, optimal_value, stability_range, cost_range)`.
-  Numerical equivalence with the legacy single-descriptor pipeline is
-  verified to 1e-12 in `tests/test_legacy_adapter.py`.
+  The tests check agreement with the legacy formulae to 1e-12.
 
 ### Test suite
 - Unit + integration tests across scoring registry, spec layer,
   aggregator, legacy adapter, calculator, sensitivity, prices, reaction
   registry, CLI, viz, analyze, batch.
 
-[Unreleased]: https://github.com/NabKh/ASCICat/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/NabKh/ASCICat/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/NabKh/ASCICat/releases/tag/v1.1.0
 [1.0.0]: https://github.com/NabKh/ASCICat/releases/tag/v1.0.0

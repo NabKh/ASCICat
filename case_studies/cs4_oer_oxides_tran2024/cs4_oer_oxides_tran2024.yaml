@@ -2,9 +2,9 @@ name: OER
 pathway: acid
 equilibrium_potential: 1.23
 operating_conditions:
-  U_op_V_RHE: 1.23
-  pH_op: 0.0
-  T_K: 298.15
+  U_op_V_RHE: 1.8
+  pH_op: 1.0
+  T_K: 353.15
 pillars:
   activity:
     name: activity
@@ -14,14 +14,15 @@ pillars:
       scoring: lower_is_better_linear
       params:
         x_min: 0.18
-        x_max: 0.8
+        x_max: 0.75
       direction: lower_better
       uncertainty_column: null
       description: "Theoretical OER overpotential \u03B7 (V) from GNN-predicted OH*\
         \ and O* adsorption energies on all Wulff-shape facets. OOH* estimated via\
-        \ the universal scaling relation \u0394G_OOH = \u0394G_OH + 3.26 eV. Lower\
-        \ \u03B7 = more active catalyst. Linear normalisation on [0.18, 0.80] V matches\
-        \ the dataset range."
+        \ the universal scaling relation \u0394G_OOH = \u0394G_OH + 3.26 eV (Tran\
+        \ et al. 2024). Lower \u03B7 = more active catalyst. Linear normalisation\
+        \ on [0.18, 0.75] V: the lowest \u03B7 in the set and the \u03B7 < 0.75 V\
+        \ screen of Tran et al."
       references:
       - Tran, R. et al. Nanoscale 16, 17090 (2024)
       - Man, I. C. et al. ChemCatChem 3, 1159 (2011)
@@ -38,15 +39,15 @@ pillars:
       scoring: lower_is_better_linear
       params:
         x_min: 0.0
-        x_max: 0.8
+        x_max: 1.7
       direction: lower_better
       uncertainty_column: null
-      description: "Bulk Pourbaix decomposition energy at OER conditions (U = 1.23\
-        \ V vs RHE, pH = 0). E_PBX = 0 means the material sits on the Pourbaix hull\
-        \ (thermodynamically stable). Materials with E_PBX \u2264 0.50 eV are bulk-stable;\
-        \ those with 0.50 < E_PBX \u2264 0.80 eV can be nanoscale-stabilized via surface\
-        \ energy contributions (Wulff nanoparticle formation energy framework). Linear\
-        \ normalisation on [0.0, 0.80] eV."
+      description: "Bulk Pourbaix decomposition energy as reported by Tran et al.\
+        \ (2024), evaluated at U = 1.8 V vs RHE, pH 1 and 80 \xB0C. E_PBX = 0 means\
+        \ the material sits on the Pourbaix hull. Tran et al. call E_PBX \u2264 0.5\
+        \ eV/atom bulk-stable and identify the rest of their candidates as nanoscale-stabilised.\
+        \ Linear normalisation on [0, 1.7] eV/atom (design choice) spans all 190 candidates\
+        \ (maximum 1.66), so none scores zero."
       references:
       - Tran, R. et al. Nanoscale 16, 17090 (2024)
       - Persson, K. A. et al. Phys. Rev. B 85, 235438 (2012)
@@ -66,16 +67,12 @@ pillars:
         x_max: 200000.0
       direction: lower_better
       uncertainty_column: null
-      description: Composition-weighted material cost (USD/kg) AS REPORTED IN Tran
-        et al. (2024), who computed it from USGS Mineral Commodity Summaries 2025
-        elemental prices with atomic-fraction averaging and used it as an explicit
-        screening filter. This is EXTERNAL input data (like eta_OER and E_PBX);
-        ASCICat log-normalises and scores it on [$0.5, $200 000]/kg but does NOT
-        recompute it with its own bundled (2026-snapshot) price engine.
+      description: Material cost (USD/kg) as reported by Tran et al. (2024), from
+        commercial price websites (March 2021). Log-normalised on [$0.5, $200 000]/kg
+        (design choice). Tran et al. used cost as a screening filter alongside activity
+        and stability.
       references:
-      - Tran, R. et al. Nanoscale 16, 17090 (2024), DOI 10.1039/D4NR01390E
-      - USGS Mineral Commodity Summaries 2025 (price source used by Tran et al.)
-      - Vesborg & Jaramillo, RSC Adv. 2, 7933 (2012), DOI 10.1039/c2ra20839c
+      - Tran, R. et al. Nanoscale 16, 17090 (2024), doi:10.1039/D4NR01390E
     aggregator: weighted_sum
     aggregator_weights:
     - 1.0
@@ -84,9 +81,9 @@ default_weights:
 - 0.3333333333333333
 - 0.3333333333333333
 - 0.3333333333333333
-description: "CS4 \u2014 OER acidic on oxide catalysts (Tran et al. 2024, 190 candidates\
-  \ from OC22 multi-scale screening). Demonstrates ASCICat on a new reaction (OER)\
-  \ and material class (oxides) with Pourbaix stability as the stability descriptor."
+description: CS4 - OER acidic on oxide catalysts (Tran et al. 2024, 190 candidates
+  from OC22 multi-scale screening). Demonstrates ASCICat on a new reaction (OER) and
+  material class (oxides) with Pourbaix stability as the stability descriptor.
 references:
 - Tran, R. et al. Nanoscale 16, 17090 (2024)
 - Man, I. C. et al. ChemCatChem 3, 1159 (2011)

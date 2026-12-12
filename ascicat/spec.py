@@ -48,6 +48,7 @@ numeric default so a paper figure traces back to its source paper.
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from types import MappingProxyType
@@ -148,8 +149,29 @@ class DescriptorSpec:
                 f"DescriptorSpec.direction={self.direction!r} must be one of "
                 f"{sorted(VALID_DIRECTIONS)}"
             )
+        # Coerce numeric strings (PyYAML reads "1e5" as a string) and reject
+        # non-finite numeric parameters, which would silently give NaN scores.
+        params = dict(self.params)
+        for key, val in params.items():
+            if isinstance(val, str):
+                try:
+                    num = float(val)
+                except ValueError:
+                    continue  # genuine string parameter (shape, predicate, ...)
+                if math.isfinite(num):
+                    params[key] = num
+                    continue
+                raise ValueError(
+                    f"DescriptorSpec {self.name!r}: parameter {key!r}={val!r} "
+                    "is not a finite number"
+                )
+            if isinstance(val, float) and not math.isfinite(val):
+                raise ValueError(
+                    f"DescriptorSpec {self.name!r}: parameter {key!r}={val!r} "
+                    "is not a finite number"
+                )
         # Freeze mutable containers
-        object.__setattr__(self, "params", MappingProxyType(dict(self.params)))
+        object.__setattr__(self, "params", MappingProxyType(params))
         object.__setattr__(self, "references", tuple(self.references))
 
     # ------------------------------------------------------------------
@@ -403,6 +425,8 @@ class ReactionConfig:
                 f"default_weights must have exactly 3 entries (A, S, C), "
                 f"got {len(w)}"
             )
+        if not all(math.isfinite(x) for x in w):
+            raise ValueError(f"default_weights must be finite, got {w}")
         if any(x < 0 for x in w):
             raise ValueError(f"default_weights must be ≥ 0, got {w}")
         if abs(sum(w) - 1.0) > _WEIGHT_SUM_TOL:

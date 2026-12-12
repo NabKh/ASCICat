@@ -21,7 +21,7 @@ with OC22."
 - **arXiv:** [2311.00784](https://arxiv.org/abs/2311.00784) (open access)
 - **Data repository:** [University of Houston Dataverse](https://dataverse.tdl.org/dataset.xhtml?persistentId=doi:10.18738/T8/APJFTM)
   (4,119 JSON files, one per oxide material - raw DFT energies and
-  relaxed structures under CC-BY-4.0 license)
+  relaxed structures, CC0 1.0)
 - **Supplementary material (tables used here):**
   [RSC SI PDF](https://www.rsc.org/suppdata/d4/nr/d4nr01390e/d4nr01390e1.pdf)
 
@@ -31,7 +31,7 @@ Tran et al. screened **4,119 oxide materials** from OC22 through a
 multi-scale stability funnel:
 
 1. **Bulk Pourbaix stability** - Pourbaix decomposition energy E_PBX
-   at OER conditions (U = 1.23 V vs RHE, pH = 0)
+   at U = 1.8 V vs RHE, pH 1 and 80 °C
 2. **Surface Pourbaix stability** - surface energy under
    electrochemical potential (pH, U dependent)
 3. **Nanoscale Pourbaix stability** - Wulff nanoparticle formation
@@ -43,9 +43,9 @@ multi-scale stability funnel:
 6. **Material cost** - composition-weighted elemental prices
 
 **190 candidates** passed all screening criteria (Tables 1--7 of the SI).
-Of these, 122 are bulk-stable (E\_PBX ≤ 0.50 eV), 38 are
-nanoscale-stabilized (0.50 < E\_PBX ≤ 0.80 eV), and 30 have
-E\_PBX > 0.80 eV (highly metastable).
+Of these, 122 are bulk-stable (E\_PBX ≤ 0.50 eV/atom) and 68 are
+nanoscale-stabilised candidates with larger E\_PBX (39 between 0.5 and 0.8,
+29 above 0.8, maximum 1.66 eV/atom).
 
 ## Data in this case study
 
@@ -58,9 +58,9 @@ transcribed from SI Tables 1--8, with the following columns:
 | `space_group` | - | Crystal space group |
 | `n_facets` | - | Number of facets on the Wulff shape |
 | `eta_OER` | **Activity** | OER overpotential η (V) - lower = more active |
-| `E_PBX` | **Stability** | Bulk Pourbaix decomposition energy (eV/atom) - lower = more stable |
+| `E_PBX` | **Stability** | Bulk Pourbaix decomposition energy (eV/atom) as reported by Tran et al., evaluated at U = 1.8 V vs RHE, pH 1, 80 °C - lower = more stable |
 | `E_hull` | (info) | Energy above convex hull (eV/atom) - metastability. **Not scored**; 3 Cmmm ruthenate rows are left blank (their source values were impossible negatives, awaiting re-transcription from the SI). |
-| `cost_USD_per_kg` | **Cost** | Composition-weighted material cost (USD/kg), **as reported in Tran et al. (2024)** - external input data that ASCICat *scores*, not a value recomputed by ASCICat's bundled price engine (which does not cover every element here, e.g. Hg/Se/Tl). |
+| `cost_USD_per_kg` | **Cost** | Material cost (USD/kg) **as reported by Tran et al. (2024)**, from commercial price websites (March 2021); the weighting basis is not stated there. ASCICat scores it as given. |
 
 ## ASCICat configuration
 
@@ -69,8 +69,8 @@ Reaction:    OER
 Pathway:     acid
 U_eq:        1.23 V vs RHE
 
-Activity:    eta_OER   → lower_is_better_linear [0.18, 0.80] V
-Stability:   E_PBX     → lower_is_better_linear [0.00, 0.80] eV/atom
+Activity:    eta_OER   → lower_is_better_linear [0.18, 0.75] V
+Stability:   E_PBX     → lower_is_better_linear [0.00, 1.70] eV/atom
 Cost:        cost_USD_per_kg → lower_is_better_log [0.5, 200000] $/kg
 
 Weights:     1/3, 1/3, 1/3 (equal)
@@ -98,24 +98,32 @@ ranked = calc.rank(df)
 print(ranked.nlargest(10, "ASCI_score")[["formula", "ASCI_score", "eta_OER", "E_PBX", "cost_USD_per_kg"]])
 ```
 
-## Expected top performers
+## Scoring windows
 
-| Rank | Formula | ASCI | η (V) | E\_PBX (eV) | Cost ($/kg) |
+- Activity [0.18, 0.75] V: the lowest η in the set and the η < 0.75 V screen
+  of Tran et al.
+- Stability [0, 1.7] eV/atom (design choice): spans all 190 candidates
+  (maximum 1.66), so none of the nanoscale-stabilised oxides of Tran et al.
+  scores zero. (ASCICat 1.0 used [0, 0.8], which gave 29 of Tran's 68
+  nanoscale-stabilised candidates a stability score of zero.) Tran et al. call
+  E_PBX ≤ 0.5 eV/atom bulk-stable: 122 candidates; the other 68 are their
+  nanoscale-stabilised candidates.
+
+## Result (ASCICat 1.1.0)
+
+| Rank | Formula | ASCI | η (V) | E\_PBX (eV/atom) | Cost ($/kg) |
 |------|---------|------|-------|------------|-------------|
-| 1 | PbO2 | 0.879 | 0.33 | 0.00 | 2.41 |
+| 1 | Cd2PbO4 | 0.877 | 0.22 | 0.29 | 2.59 |
 | 2 | HgSeO4 | 0.874 | 0.18 | 0.00 | 65.47 |
-| 3 | Bi4O7 | 0.863 | 0.22 | 0.04 | 22.67 |
-| 4 | Na2Se2O7 | 0.844 | 0.21 | 0.00 | 110.43 |
-| 5 | Cd2PbO4 | 0.815 | 0.22 | 0.29 | 2.59 |
+| 3 | PbO2 | 0.872 | 0.33 | 0.00 | 2.41 |
+| 4 | Bi4O7 | 0.870 | 0.22 | 0.04 | 22.67 |
+| 5 | Na2Se2O7 | 0.843 | 0.21 | 0.00 | 110.43 |
 
-PbO2 is a known industrial OER anode material (lead-acid batteries,
-electrowinning). **Important framing:** the 190 candidates here are Tran et
-al.'s *pre-screened survivors* of 4,119 oxides (PbO2 was already among their
-top hits), and PbO2 leads a *tight* cluster (HgSeO4 0.874, Bi4O7 0.863 - within
-~0.016 ASCI). So this is a **consistency check**, not a blind prediction:
-ASCICat independently re-ranks a pre-filtered list and recovers a known
-industrial anode at the top. It shows the framework reproduces accepted
-chemistry; on its own it is *not* predictive validation.
+The top four lie within 0.007 ASCI of each other, so their order is not
+robust to the choice of windows or weights (see the sensitivity tools).
+**Framing:** the 190 candidates are Tran et al.'s pre-screened survivors of
+4,119 oxides, so this is a consistency check, not a blind prediction. PbO2,
+a known industrial OER anode (electrowinning), is among the top three.
 
 ## What this case study demonstrates
 
@@ -169,5 +177,6 @@ usage" (p. 11) for the full JSON schema.
 
 ## License
 
-The screening results (SI Tables 1--7) are published under RSC's
-standard terms. The raw database on Dataverse is CC-BY-4.0.
+The screening results (SI tables) are published under RSC's standard
+terms. The Dataverse dataset (Texas Data Repository, doi:10.18738/T8/APJFTM)
+is CC0 1.0.

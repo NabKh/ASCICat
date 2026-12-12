@@ -46,7 +46,6 @@ Foundational references
   DOI: 10.1039/C1CP22271F.
 - Suryanto, B. H. R. et al. *Nat. Catal.* **2**, 290 (2019).
   DOI: 10.1038/s41929-019-0252-4.
-- Exner, K. S. *ACS Catal.* **12**, 13234 (2022).
 """
 
 from __future__ import annotations
@@ -134,6 +133,5 @@ def default_config() -> ReactionConfig:
         references=(
             "Skúlason, E. et al. PCCP 14, 1235 (2012), DOI 10.1039/C1CP22271F",
             "Suryanto, B. H. R. et al. Nat. Catal. 2, 290 (2019)",
-            "Exner, K. S. ACS Catal. 12, 13234 (2022)",
         ),
     )

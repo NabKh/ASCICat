@@ -15,13 +15,13 @@ Activity descriptors
 --------------------
 Two-descriptor pillar to capture Cu's unique position:
 
-1. **ΔG_CHO*** - primary descriptor, volcano apex around −0.48 eV
-   (consistent with Peterson-Nørskov 2012 trends),
-   σ = 0.15 eV.
+1. **ΔG_CHO*** - primary descriptor, volcano apex around −0.48 eV,
+   σ = 0.15 eV (approximate starting values; design choices, not taken
+   from a literature table).
 2. **ΔG_CO*** - secondary descriptor (gas-phase CO ref, more negative =
    stronger). Cu's specialness is CO bound *strongly enough to be reduced
    further* but not so strongly it poisons, so a CO-binding window of
-   x_star ≈ −0.6 eV (per Peterson-Nørskov 2012) with broader σ = 0.3 eV
+   x_star ≈ −0.6 eV (approximate, guided by Peterson-Nørskov 2012 trends) with broader σ = 0.3 eV
    captures the "neither Pt nor Ag" sweet spot. This is *more* negative
    (stronger) than the CO-product optimum in ``co2rr_co`` (≈ −0.4 eV),
    because deeper reduction requires CO to stay bound.
@@ -38,8 +38,8 @@ issue but a morphological one - bulk-Pourbaix can flag it via
 
 Cost - favourable
 -----------------
-Cu is non-critical, ~$10/kg, abundant. Bi-doped Cu, Ag-Cu alloys all
-sit in the same cost regime.
+Cu is on the US 2025 critical-minerals list but cheap (~$10/kg) and
+abundant. Bi-doped Cu, Ag-Cu alloys sit in the same cost regime.
 
 Foundational references
 -----------------------

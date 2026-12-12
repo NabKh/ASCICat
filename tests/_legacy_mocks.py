@@ -29,7 +29,7 @@ class LegacyReactionConfigMock:
 
 
 def legacy_her_mock() -> LegacyReactionConfigMock:
-    """A legacy single-descriptor HER config (CHE-corrected ΔG_H)."""
+    """A legacy single-descriptor HER config (electronic ΔE_H, apex -0.27 eV)."""
     return LegacyReactionConfigMock(
         name="HER",
         pathway="H_adsorption",

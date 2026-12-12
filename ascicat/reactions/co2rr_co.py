@@ -17,10 +17,12 @@ Convention note - this apex is *less* negative (weaker) than the CH₄/C₂ (Cu)
 optimum in ``co2rr_ch4`` / ``co2rr_c2`` (x_star ≈ −0.6 eV), consistent with the
 CO-binding order Au < Ag < Cu < Pt: deeper reduction needs CO to stay bound, so
 its optimum lies at *stronger* binding than CO evolution. These apex magnitudes
-(co2rr_co ≈ −0.4 eV, co2rr_ch4/c2 ≈ −0.6 eV) are author-confirmed approximate
-values from Peterson-Nørskov 2012 / Hansen 2013; they are facet/reference-
-dependent, so the relative ordering (Cu more negative than Au/Ag) is the
-load-bearing claim.
+(co2rr_co ≈ −0.4 eV, co2rr_ch4/c2 ≈ −0.6 eV) are approximate starting
+values (design choices) guided by the trends of Peterson-Nørskov 2012 and
+Hansen 2013, not values taken from a table in those papers. They depend on
+facet, functional and energy reference (ΔG versus ΔE), so only the relative
+ordering (Cu more negative than Au/Ag) is the load-bearing claim; match the
+apex to the convention of your data and check it with the sensitivity tools.
 
 Selectivity - formate (HCOOH) competition
 -----------------------------------------
@@ -39,8 +41,9 @@ bulk-Pourbaix at the operating potential as a soft check.
 
 Cost - favourable
 -----------------
-Cu, Ag are non-critical (US 2025), Cu-PGM tier ($10/kg). Au is more
-expensive but not PGM-tier. Default cost ranges reflect this.
+Cu and Ag are on the US 2025 critical-minerals list but cheap per kg
+(Cu about $10/kg); Au is more expensive but not PGM-tier. Default cost
+ranges reflect this; no critical guard is applied by default.
 
 Foundational references
 -----------------------

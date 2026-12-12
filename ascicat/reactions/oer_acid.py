@@ -9,7 +9,7 @@ Acidic OER is the **central stability problem** of the entire field:
 only IrO₂ - and (sometimes) RuO₂ - survive U > 1.5 V at pH 0 with S-number
 > 10⁵. Most other oxides dissolve. This is why iridium dominates PEM
 electrolyzer capex despite being one of the rarest noble metals
-(US-critical 2025; HHI > 8000).
+(US-critical 2025; HHI 7315 with the bundled production shares).
 
 Activity descriptors
 --------------------

@@ -2,8 +2,10 @@
 
 The function :func:`upgrade_legacy_config` takes a legacy single-descriptor config (or any
 duck-typed object with the same attributes) and returns a fully-validated
-:class:`ReactionConfig` whose ASCI scores reproduce the legacy single-descriptor output to
-machine precision on any input dataframe.
+:class:`ReactionConfig` whose scorers implement the published legacy
+single-descriptor formulae (linear volcano, inverse-linear surface energy, log
+cost). The tests check agreement with those formulae to 1e-12; they do not run
+the legacy code itself, which is not part of this repository.
 
 Why this exists
 ---------------

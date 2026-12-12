@@ -17,7 +17,7 @@ runs the full ASCI pipeline:
         ↓
     top-level weighted sum of pillar scores → ASCI
         ↓
-    rank (descending; NaN catalysts ranked last)
+    rank (descending; NaN-scored catalysts get no rank, <NA>)
         ↓
     output dataframe with all intermediate columns preserved
 
@@ -32,8 +32,9 @@ the same order plus these extra columns:
 - ``S_activity`` / ``S_stability`` / ``S_cost`` - per-pillar score in [0, 1]
   (after aggregation and guard multiplication).
 - ``ASCI_score`` - the final score.
-- ``rank`` - 1-based rank, descending by ASCI; NaN-scored rows ranked last
-  (uses pandas nullable Int64 to preserve missing-rank semantics).
+- ``rank`` - 1-based competition rank, descending by ASCI (exact ties share
+  the better rank); rows with an undefined (NaN) score get no rank (pandas
+  ``<NA>`` in a nullable Int64 column).
 
 Pillar score computation
 ------------------------
@@ -281,6 +282,8 @@ class ASCICalculator:
         w = tuple(float(x) for x in weights)
         if len(w) != 3:
             raise ValueError(f"weights must have 3 entries, got {len(w)}")
+        if not all(np.isfinite(x) for x in w):
+            raise ValueError(f"weights must be finite, got {w}")
         if any(x < 0 for x in w):
             raise ValueError(f"weights must be ≥ 0, got {w}")
         if abs(sum(w) - 1.0) > 1e-6:
@@ -289,8 +292,9 @@ class ASCICalculator:
 
     @staticmethod
     def _compute_rank(asci: np.ndarray) -> pd.api.extensions.ExtensionArray:
-        """1-based descending rank (best = 1). NaN-scored rows ranked last
-        and represented as pandas <NA> (Int64 nullable).
+        """1-based descending competition rank (best = 1; exact ties share
+        the better rank). NaN-scored rows get no rank: pandas <NA> (Int64
+        nullable).
 
         Returns a positional ``IntegerArray`` (rather than a Series with
         its own index) so assignment to a DataFrame works for any caller's

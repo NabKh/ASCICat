@@ -1,8 +1,9 @@
 """CS1 - HER with surface-energy stability.
 
-Builds the :class:`~ascicat.spec.ReactionConfig` for the HER baseline
-(Oguz 2025 dataset, BEEF-vdW ΔE convention, γ stability,
-composition-weighted USGS cost).
+Builds the :class:`~ascicat.spec.ReactionConfig` for the HER case study on
+the 361 bimetallic surfaces of Oguz et al. (2025): electronic H adsorption
+energy ΔE_H (VASP, RPBE) as activity, surface energy γ as stability, and
+mass-fraction-weighted material cost from the bundled price table.
 
 Run as a script to dump the YAML the GUI can load::
 
@@ -22,11 +23,13 @@ from ascicat.reactions._common import surface_energy_descriptor
 def build_config() -> ReactionConfig:
     """Return the CS1 ReactionConfig.
 
-    Activity points at ``DFT_ads_E`` (the user's column, untouched).
+    Activity points at ``DFT_ads_E`` (ΔE_H from Oguz et al. 2025).
     Stability uses the package's ``surface_energy_descriptor`` template
-    against the user's ``surface_energy`` column.
-    Cost points at ``Cost`` (already composition-weighted USGS in the
-    user's CSV; package's auto-enrichment is opt-in elsewhere).
+    against the ``surface_energy`` column of the same dataset.
+    Cost points at ``Cost``, recomputed by ``case_studies/prepare_inputs.py``
+    with mass-fraction weighting and the bundled USGS MCS 2025 prices. The
+    published cost of Oguz et al. (atom-fraction-weighted spot prices of
+    22 April 2025) is kept in ``Cost_Oguz2025`` for comparison.
     """
     activity = DescriptorSpec(
         name="DFT_ads_E",
@@ -35,14 +38,16 @@ def build_config() -> ReactionConfig:
         params={"x_star": -0.27, "sigma": 0.15},
         direction="volcano",
         description=(
-            "DFT H-adsorption energy on bimetallic surfaces "
-            "(GPAW + BEEF-vdW, ΔE convention). Sabatier optimum at -0.27 eV; "
-            "σ = 0.15 eV tolerance per Greeley-Nørskov 2006 PNAS."
+            "Electronic H adsorption energy ΔE_H on bimetallic surfaces "
+            "(VASP, RPBE). Apex -0.27 eV, i.e. ΔG_H ≈ -0.03 eV with the "
+            "+0.24 eV correction of Nørskov et al. (2005), as adopted by "
+            "Tran & Ulissi (2018) and Oguz et al. (2025); σ = 0.15 eV is "
+            "half the width of the Oguz et al. HER window."
         ),
         references=(
-            "Greeley, J. et al. Nat. Mater. 5, 909 (2006)",
-            "Nørskov, J. K. et al. J. Electrochem. Soc. 152, J23 (2005)",
-            "Oguz, I. C. et al. (2025) - bimetallic HER dataset",
+            "Nørskov, J. K. et al. J. Electrochem. Soc. 152, J23 (2005), doi:10.1149/1.1856988",
+            "Tran, K. & Ulissi, Z. W. Nat. Catal. 1, 696 (2018), doi:10.1038/s41929-018-0142-1",
+            "Oguz, I. C. et al. ACS Catal. 15, 19461 (2025), doi:10.1021/acscatal.5c04967",
         ),
     )
 
@@ -55,19 +60,18 @@ def build_config() -> ReactionConfig:
         params={"x_min": 0.5, "x_max": 200_000.0},
         direction="lower_better",
         description=(
-            "Composition-weighted material cost (USGS MCS 2024 element prices, "
-            "atomic-fraction averaging - pre-computed in the Oguz 2025 dataset). "
-            "Log-normalised on [$0.5, $200 000]/kg."
+            "Material cost in USD per kg of material: mass-fraction-weighted "
+            "element prices (bundled USGS MCS 2025 snapshot, 2024 estimates). "
+            "Log-normalised on [$0.5, $200 000]/kg (design choice)."
         ),
         references=(
-            "USGS Mineral Commodity Summaries 2024",
-            "Vesborg & Jaramillo, RSC Adv. 2, 7933 (2012)",
+            "USGS Mineral Commodity Summaries 2025, doi:10.3133/mcs2025",
         ),
     )
 
     return ReactionConfig(
         name="HER",
-        pathway="acid_BEEFvdW_gamma",
+        pathway="acid_RPBE_dE_gamma",
         equilibrium_potential=0.0,
         operating_conditions={"U_op_V_RHE": 0.0, "pH_op": 0.0, "T_K": 298.15},
         pillars={
@@ -77,12 +81,13 @@ def build_config() -> ReactionConfig:
         },
         default_weights=(1 / 3, 1 / 3, 1 / 3),
         description=(
-            "CS1 - HER acidic, BEEF-vdW ΔE convention. "
-            "Baseline reproducing Oguz 2025 ranking."
+            "CS1 - HER acidic on the Oguz et al. (2025) bimetallics, ΔE_H "
+            "activity (RPBE), surface-energy stability, mass-weighted cost. "
+            "Same data as Oguz et al.; scoring windows are ASCICat's, so "
+            "scores differ from the published index."
         ),
         references=(
-            "Greeley, J. et al. Nat. Mater. 5, 909 (2006)",
-            "Oguz, I. C. et al. (2025)",
+            "Oguz, I. C. et al. ACS Catal. 15, 19461 (2025), doi:10.1021/acscatal.5c04967",
         ),
     )
 

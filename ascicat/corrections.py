@@ -57,7 +57,11 @@ def che_free_energy(
         operating temperature, eV. Supply the values appropriate to your
         functional and intermediates; both default to 0.
     n_electrons : int, optional
-        Number of coupled proton-electron transfers in the step.
+        Signed number of coupled proton-electron transfers, counted as
+        electrons *released* by the step as written: positive for a step
+        written as an oxidation (for example OER steps, ``n = +1``) and
+        negative for a step written as a reduction (HER, ORR, CO2RR or NRR
+        steps, ``n = -1``), so that ``-n e U`` has the right sign.
     potential_V : float, optional
         Electrode potential on the RHE scale, V. The pH dependence cancels on
         the RHE scale, so it does not enter here.
@@ -96,9 +100,14 @@ def oxygen_chemical_potential_from_water(
     Parameters
     ----------
     g_h2o, g_h2 : float or array-like
-        DFT free energies of water and hydrogen, eV.
+        DFT free energies of water and hydrogen, eV. With the default
+        liquid-water formation energy, ``g_h2o`` must be the free energy of
+        liquid water (in practice gas-phase water at its vapour pressure,
+        about 0.035 bar at 298 K); using a 1 bar gas-phase water instead
+        introduces an error of about 0.09 eV.
     dg_formation_h2o : float, optional
-        Experimental water formation free energy, eV. Default liquid water.
+        Experimental water formation free energy, eV. Default liquid water,
+        -237.14 kJ/mol = -2.4578 eV.
 
     Returns
     -------

@@ -7,16 +7,18 @@ Definition
 expressed in percent (range 0-100). HHI ranges 0 (perfectly diffuse) to
 10000 (monopoly).
 
-Interpretation tiers (DOJ convention, applied to mineral supply by
-Vesborg-Jaramillo 2012):
+Interpretation tiers (2010 U.S. DOJ/FTC Horizontal Merger Guidelines;
+HHI applied to element supply as in Gaultois et al. 2013):
 - HHI < 1500  - unconcentrated (low risk)
 - 1500-2500   - moderately concentrated
 - HHI ≥ 2500  - highly concentrated (high risk)
 
-Catalysis-relevant HHIs of note (USGS MCS 2025 inputs):
-- Pt ≈ 5400, Pd ≈ 2900, Rh ≈ 6700, Ir ≈ 7300, Ru ≈ 6600
-- Co ≈ 5000, Ga > 9500, W ≈ 6600
-- Cu ≈ 1100, Au ≈ 600 (well below threshold)
+Values from the bundled shares (the "Other" share split over 30 virtual
+producers, see :func:`hhi_from_shares`; this choice matters, e.g. Au is 553
+with 30 and 3268 with 1):
+- Pt 5251, Pd 2960, Rh 6719, Ir 7315, Ru 6573
+- Co 5059, Ga 9605, W 6589
+- Cu 1013, Au 553 (below the first threshold)
 
 Functions
 ---------

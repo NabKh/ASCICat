@@ -36,8 +36,12 @@ def selectivity_margin(
     product (its limiting intermediate is the more stable of the two). Score the
     result with :func:`selectivity_descriptor`.
 
-    Both columns must hold the same quantity (e.g. limiting potentials, or
-    binding free energies of the two branch intermediates) in the same units.
+    Both columns must hold the same quantity in the same units, oriented so
+    that a *lower* value favours a branch (for example the binding free
+    energies of the two branch intermediates, or limiting reaction free
+    energies). For limiting potentials of reductions, where a higher
+    (less negative) value is better, pass the columns with the sign reversed
+    or swap target and competitor.
     """
     for col in (target_col, competitor_col):
         if col not in df.columns:

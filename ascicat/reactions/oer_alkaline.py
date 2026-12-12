@@ -34,7 +34,7 @@ Foundational references
 - Man, I. C. et al. *ChemCatChem* **3**, 1159 (2011). DOI: 10.1002/cctc.201000397.
 - Suntivich, J. et al. *Science* **334**, 1383 (2011). DOI: 10.1126/science.1212858
   (e_g-occupancy descriptor; users with perovskite libraries should consider adding it).
-- Markovic et al. *Nat. Mater.* (Strmcnik et al. 2017) - alkaline kinetics.
+- Stamenkovic, V. R. et al. *Nat. Mater.* **16**, 57 (2017) - electrochemical interfaces, alkaline kinetics.
 """
 
 from __future__ import annotations

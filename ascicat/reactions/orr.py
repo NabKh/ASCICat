@@ -8,11 +8,11 @@
 Activity descriptor
 -------------------
 ΔG_OH* is the canonical descriptor on metals (Nørskov 2004). Pt(111)
-sits at ΔG_OH* ≈ 0.82 eV, but the Pt(111) optimum is "≈ 0.1 eV too strong"
-- hence the famous Pt-Ni / Pt-Co alloy story (Stamenkovic 2007). The volcano
-apex therefore lies at the slightly weaker-binding value ΔG_OH* ≈ 0.92 eV,
-which is the default we use (σ = 0.20 eV); users targeting the Pt(111)
-optimum (0.82 eV) or another binding regime can override.
+sits at ΔG_OH* ≈ 0.82 eV and binds OH about 0.1 eV too strongly - hence
+the Pt-Ni / Pt-Co alloy story (Stamenkovic 2007; Greeley et al. 2009). The
+volcano apex therefore lies at the slightly weaker-binding value
+ΔG_OH* ≈ 0.92 eV, which is the default we use (σ = 0.20 eV, a design
+choice); users with another convention can override.
 
 Stability - surface Pourbaix awareness
 --------------------------------------
@@ -33,7 +33,8 @@ to ``$/m²_ECSA`` for direct fuel-cell-cost coupling.
 Foundational references
 -----------------------
 - Nørskov et al. *J. Phys. Chem. B* **108**, 17886 (2004). DOI: 10.1021/jp047349j.
-- Hansen & Rossmeisl. *Phys. Chem. Chem. Phys.* **10**, 3722 (2008).
+- Hansen, H. A.; Rossmeisl, J.; Nørskov, J. K. *Phys. Chem. Chem. Phys.* **10**, 3722 (2008).
+- Greeley, J. et al. *Nat. Chem.* **1**, 552 (2009). DOI: 10.1038/nchem.367.
 - Stamenkovic et al. *Science* **315**, 493 (2007) - Pt₃Ni(111).
 - Stamenkovic et al. *Nat. Mater.* **16**, 57 (2017) - mass-activity discussion.
 """
@@ -98,7 +99,8 @@ def default_config() -> ReactionConfig:
         },
         default_weights=(0.40, 0.30, 0.30),
         description=(
-            "ORR cathode (PEMFC). ΔG_OH* volcano around Pt(111) optimum + "
+            "ORR cathode (PEMFC). ΔG_OH* volcano with apex 0.92 eV, about "
+            "0.1 eV weaker binding than Pt(111), + "
             "bulk-Pourbaix at PEMFC operating potential. Cost penalty on "
             "US-critical metals (Pt, Pd, Co)."
         ),

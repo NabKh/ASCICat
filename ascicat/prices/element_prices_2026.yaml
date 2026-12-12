@@ -1,18 +1,22 @@
-# Element prices, USD/kg - 2025-2026 rolling averages, rounded.
+# Element prices, USD/kg, rounded.
 #
-# Sources
-# -------
-# - USGS Mineral Commodity Summaries 2025 (https://pubs.usgs.gov/publication/mcs2025)
-# - Johnson Matthey PGM Market Report 2025 (Pt, Pd, Rh, Ru, Ir, Os)
-# - London Metal Exchange (LME) base metals
-# - Argus / Asian Metal for minor metals (REEs, Ga, Ge, In)
+# Basis: USGS Mineral Commodity Summaries 2025 (MCS 2025, doi:10.3133/mcs2025),
+# which reports calendar-2024 estimates. Where MCS quotes a price per troy ounce
+# or per pound it was converted (USD/oz x 32.15 = USD/kg; USD/lb x 2.2046 =
+# USD/kg). Values were entered by hand; elements for which MCS gives no metal
+# price (Fe, Ca, Ti, Al, C, P, S, Os, Sc, Y, Hf, Zr, Li, Nb, rare earths) are
+# indicative values without a single traceable source and are marked below.
+# These are snapshot defaults: record `snapshot` with any published analysis.
 #
-# Refresh policy: re-run ascicat/prices/fetch_usgs.py annually and commit the result.
-# Values here are *snapshot defaults*; for paper figures users should record
-# the snapshot year alongside their analysis (already supported via the
-# ReactionConfig description / references fields).
+# Changes in ASCICat 1.1.0 (checked against MCS 2025, 2024 estimates):
+#   Mo 25 -> 47, Re 3000 -> 1370, Sb 15 -> 21, Bi 15 -> 12, Ge 1500 -> 2100,
+#   V 30 -> 21, Sn 25 -> 31, Pb 2 -> 2.4, Au 85000 -> 77160, Pt 32000 -> 30540,
+#   Pd 30000 -> 31510, Ir 160000 -> 154320, Rh 150000 -> 147890,
+#   Ru 15000 -> 14150, Ag 900 -> 891, Ni 18 -> 17, Cu 9 -> 9.5, Zn 3 -> 2.8,
+#   In 300 -> 340, Cd 4 -> 4.1.
 
-snapshot_year: 2026
+snapshot_year: 2024
+snapshot: "USGS MCS 2025 (2024 estimates)"
 currency: USD
 basis: per kilogram of refined metal
 
@@ -20,45 +24,47 @@ prices:
   # 3d transition metals
   Sc: 5500
   Ti: 10
-  V: 30
+  V: 21          # MCS: 5.45 USD/lb V2O5, per kg V
   Cr: 9
   Mn: 2
-  Fe: 0.5
+  Fe: 0.5        # indicative, no MCS metal price
   Co: 33
-  Ni: 18
-  Cu: 9
-  Zn: 3
+  Ni: 17         # MCS: 17,000 USD/t (LME)
+  Cu: 9.5        # MCS: 430 c/lb
+  Zn: 2.8        # MCS: 126 c/lb (LME)
 
   # 4d transition metals
   Y: 30
   Zr: 35
   Nb: 30
-  Mo: 25
-  Ru: 15000
-  Rh: 150000
-  Pd: 30000
-  Ag: 900
-  Cd: 4
+  Mo: 47         # MCS: 47 USD/kg
+  Ru: 14150      # MCS: 440 USD/oz
+  Rh: 147890     # MCS: 4,600 USD/oz
+  Pd: 31510      # MCS: 980 USD/oz
+  Ag: 891        # MCS: 27.70 USD/oz
+  Cd: 4.1        # MCS: 4.1 USD/kg
 
   # 5d transition metals
   Hf: 1500
   Ta: 220
   W: 30
-  Re: 3000
-  Os: 13000
-  Ir: 160000
-  Pt: 32000      # ~$995/oz, Johnson Matthey 2025 avg
-  Au: 85000      # ~$2,640/oz, 2025-26 rolling avg (LBMA/JM); was 60000 (~$1,866/oz), ~25% low
+  Re: 1370       # MCS: 1,370 USD/kg (pellets)
+  Os: 13000      # indicative, no MCS price
+  Ir: 154320     # MCS: 4,800 USD/oz
+  Pt: 30540      # MCS: 950 USD/oz
+  Au: 77160      # MCS: 2,400 USD/oz
 
   # p-block (catalysis-relevant)
   Al: 2.5
   Ga: 350
-  Ge: 1500
-  In: 300
-  Sn: 25
-  Sb: 15
-  Pb: 2
-  Bi: 15
+  Ge: 2100       # MCS: 2,100 USD/kg metal
+  In: 340        # MCS: 340 USD/kg
+  Sn: 31         # MCS: 1,400 c/lb (LME)
+  Sb: 21         # MCS: 9.50 USD/lb
+  Pb: 2.4        # MCS: 110 c/lb
+  Bi: 12         # MCS: 5.30 USD/lb
+  Hg: 22         # MCS 2025: unit value of imports, 2023 (2024 not available)
+  Tl: 9500       # MCS 2026 thallium sheet: 2024 metal price
 
   # s-block (occasional)
   Li: 30

@@ -5,17 +5,22 @@ prebuilt descriptors. Centralising the parameters (price ranges, HHI bins,
 Pourbaix tau) here means a single edit propagates to all built-in
 reaction configs.
 
-References for default values:
+Provenance of the default values. Values marked *design choice* are
+ASCICat's own and are reported as such; they are not taken from the cited
+literature.
 
-- Material price log normalization: standard practice; legacy default.
-  Vesborg & Jaramillo, RSC Adv. **2**, 7933 (2012). DOI: 10.1039/C2RA20839C.
-- HHI tier thresholds (1500, 2500): U.S. Department of Justice convention,
-  applied to mineral supply by Vesborg-Jaramillo and USGS MCS.
-- Pourbaix soft-step τ ≈ 0.05 eV/atom: Singh et al., Chem. Mater. **29**,
-  10159 (2017). DOI: 10.1021/acs.chemmater.7b03980. Absorbs DFT
-  exchange-correlation error and kinetic passivation.
-- Surface energy γ range [0.1, 5.0] J/m²: covers all metallic and oxide
-  surfaces typically reported. Tran et al., Sci. Data **3**, 160080 (2016).
+- Material price: log normalisation on [x_min, x_max] USD/kg (design
+  choice; the log scale reflects the six-decade spread of element prices).
+  Prices themselves: USGS Mineral Commodity Summaries 2025.
+- HHI tier thresholds (1500, 2500): 2010 U.S. DOJ/FTC Horizontal Merger
+  Guidelines (the 2023 guidelines use different thresholds); HHI applied
+  to element supply as in Gaultois et al., Chem. Mater. **25**, 2911 (2013),
+  DOI: 10.1021/cm400893e. The tier scores (1.0, 0.5, 0.0) are a design choice.
+- Pourbaix decomposition energy: method of Persson et al. (2012) and Singh
+  et al. (2017). The exponential soft step and its τ = 0.05 eV/atom are a
+  design choice, meant to absorb DFT error near ΔG_pbx = 0.
+- Surface energy γ range [0.1, 5.0] J/m² (design choice) spans the values
+  reported by Tran et al., Sci. Data **3**, 160080 (2016).
 """
 
 from __future__ import annotations
@@ -59,8 +64,7 @@ def cost_descriptor(
             "standard single-descriptor cost convention; USGS MCS / Johnson Matthey PGM Market data."
         ),
         references=(
-            "USGS Mineral Commodity Summaries 2025",
-            "Vesborg & Jaramillo, RSC Adv. 2, 7933 (2012)",
+            "USGS Mineral Commodity Summaries 2025, doi:10.3133/mcs2025",
         ),
     )
 
@@ -69,8 +73,9 @@ def hhi_descriptor(column: str = "HHI") -> DescriptorSpec:
     """Herfindahl-Hirschman supply-concentration index, USGS DOJ tier bins.
 
     Bins: HHI ≤ 1500 (unconcentrated) → 1.0; 1500–2500 (moderate) → 0.5;
-    > 2500 (high risk) → 0.0. PGMs typically score 0 (Pt > 6000, Rh > 8000);
-    Cu, Ni typically score 1.0.
+    > 2500 (high risk) → 0.0 (tiers of the 2010 DOJ/FTC guidelines; scores
+    are a design choice). With the bundled shares, PGMs score 0 (Pt 5251,
+    Rh 6719, Ir 7315), Cu (1013) and Au (553) score 1, and Ni (2851) scores 0.
     """
     return DescriptorSpec(
         name=column,
@@ -84,8 +89,9 @@ def hhi_descriptor(column: str = "HHI") -> DescriptorSpec:
             ">2500 high risk."
         ),
         references=(
-            "Vesborg & Jaramillo, RSC Adv. 2, 7933 (2012)",
-            "USGS Mineral Commodity Summaries 2025",
+            "U.S. DOJ and FTC, Horizontal Merger Guidelines (2010)",
+            "Gaultois, M. W. et al. Chem. Mater. 25, 2911 (2013), doi:10.1021/cm400893e",
+            "USGS Mineral Commodity Summaries 2025, doi:10.3133/mcs2025",
         ),
     )
 
@@ -119,7 +125,8 @@ def critical_mineral_guard(
             "applied to elements on the list (Ir, Ru, Pt, Co, Ni, REEs ...)."
         ),
         references=(
-            "USGS / DOI 2025 Final List of Critical Minerals (OFR2025-1047)",
+            "2025 Final List of Critical Minerals, 90 FR 50494 (2025)",
+            "USGS Open-File Report 2025-1047, doi:10.3133/ofr20251047",
         ),
     )
 
@@ -136,7 +143,11 @@ def surface_energy_descriptor(
 
     Default range [0.1, 5.0] J/m² covers all metallic and oxide surfaces in
     typical first-principles databases (Materials Project surface-energy
-    table). Lower γ ⇒ stronger bonding ⇒ higher score.
+    table). Lower γ scores higher. This is a proxy, not a measure of
+    electrochemical stability: a low surface energy means a smaller penalty
+    for exposing that facet (lower tendency to reconstruct or facet), not
+    stronger bonding, and it says nothing about dissolution or oxidation
+    under operating potential.
 
     This is legacy single-descriptor ASCICat's default stability descriptor; included for
     backward compatibility and as a fall-back when Pourbaix data are not
@@ -182,7 +193,7 @@ def bulk_pourbaix_descriptor(
         direction="lower_better",
         description=(
             f"Bulk-Pourbaix decomposition energy at U={U_op_V_RHE} V vs RHE, "
-            f"pH={pH_op}; soft step τ={tau:g} eV/atom (Singh 2017 convention)."
+            f"pH={pH_op}; soft step τ={tau:g} eV/atom (design choice)."
         ),
         references=(
             "Persson, K. A. et al. Phys. Rev. B 85, 235438 (2012)",

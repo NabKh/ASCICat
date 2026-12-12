@@ -5,9 +5,9 @@
 # ASCICat: Activity, Stability, Cost integrated catalyst discovery
 
 [![tests](https://github.com/NabKh/ASCICat/actions/workflows/tests.yml/badge.svg)](https://github.com/NabKh/ASCICat/actions/workflows/tests.yml)
-[![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)](https://pypi.org/project/ascicat)
+[![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://pypi.org/project/ascicat)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![status](https://img.shields.io/badge/version-1.0.0-green)](CHANGELOG.md)
+[![status](https://img.shields.io/badge/version-1.1.0-green)](CHANGELOG.md)
 [![DOI](https://img.shields.io/badge/DOI-pending-lightgrey)](CITATION.cff)
 
 ASCICat ranks electrocatalyst candidates by combining three pillars
@@ -20,12 +20,19 @@ composite score:
 
 Each pillar is **pluggable**: the user picks descriptors that match
 their data and the reaction's mechanism, and ASCICat applies a
-literature-grounded scoring function to each (Sabatier-style volcano,
-Pourbaix step, log-cost normalisation, supply-concentration index, …).
-Every numerical default in the built-in reaction registry traces to a
-peer-reviewed DOI; nothing is hard-coded without provenance.
+scoring function to each (Sabatier-style volcano, Pourbaix step,
+log-cost normalisation, supply-concentration index, …). Each built-in
+default records its provenance: values taken from the literature carry the
+reference, and values that are ASCICat's own design choices (widths,
+windows, weights, penalties) are labelled as such. Rankings that depend on
+those choices can be tested with the sensitivity tools.
 
-> **Version 1.0.0** : first public release accompanying the research article.
+ASCICat grew out of the activity-stability-cost assessment of HER
+bimetallics in Oguz et al., *ACS Catal.* **15**, 19461 (2025),
+doi:10.1021/acscatal.5c04967, and generalises it to any reaction and to
+computed or measured descriptors.
+
+> **Version 1.1.0**: release accompanying the research article.
 
 ---
 
@@ -45,9 +52,18 @@ rank column.
 | **Cost** | $/kg, $/mol, $/m²_ECSA, abundance, production rate, HHI supply index, US 2025 + EU CRM 2023 critical-mineral flags, embodied CO2, recyclability | - |
 
 Multi-descriptor pillars combine via `weighted_sum`, `geometric_mean`,
-`min_worst`, or Tchebycheff (utopia-distance) aggregators. Hard
-constraints (e.g. "must not be on the US critical-minerals list")
-are expressed as binary guards that multiply the pillar score.
+`min_worst`, or Tchebycheff (utopia-distance) aggregators. Constraints
+(e.g. "not on the US critical-minerals list") are expressed as binary
+guards that multiply the pillar score: hard with `fails_score=0`, soft
+otherwise (the built-in critical-mineral guards are soft, 0.7 or 0.8).
+
+Material cost, supply concentration and critical-mineral flags can be
+computed for any composition (`Cu3Pt`, `Co(BiO3)2`, `Pt-0.5-Au-0.5`) with
+`ascicat.prices.enrich_dataframe(df, composition_column="formula")`:
+prices are weighted by mass fraction (USD per kg of material), the HHI of a
+material is that of its most concentrated constituent by default, and an
+element missing from the bundled tables gives NaN rather than a silent
+"not critical".
 
 Built-in reaction defaults cover common electrocatalysis reactions:
 
@@ -234,8 +250,9 @@ from ascicat import upgrade_legacy_config
 cfg = upgrade_legacy_config(legacy_cfg)
 ```
 
-Numerical equivalence with the legacy single-descriptor pipeline is
-verified to 1e-12 in `tests/test_legacy_adapter.py`.
+`tests/test_legacy_adapter.py` checks, to 1e-12, that the adapted
+configuration implements the legacy single-descriptor formulae (the legacy
+code itself is not part of this repository).
 
 ---
 
@@ -258,7 +275,7 @@ out, the accompanying article:
   title   = {{ASCICat: Activity-Stability-Cost Integrated Catalyst Discovery}},
   year    = {2026},
   url     = {https://github.com/NabKh/ASCICat},
-  version = {1.0.0}
+  version = {1.1.0}
 }
 ```
 

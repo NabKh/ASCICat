@@ -3,24 +3,40 @@
 Three complementary perturbations of the ASCI ranking pipeline:
 
 1. **Weight bootstrap** - perturbs the three pillar weights ``(w_A, w_S, w_C)``
-   by Gaussian noise, then clips to non-negative and renormalises back to
-   the simplex (Σw=1) - a clip-and-renormalise step, not a Dirichlet draw.
+   by absolute Gaussian noise, then clips to non-negative and renormalises
+   (Σw=1). This is a clip-and-renormalise scheme, not a Euclidean projection
+   onto the simplex and not a Dirichlet draw: renormalisation removes the
+   common-mode part of the noise, so the realised standard deviation of each
+   weight is about σ·sqrt(2/3) for three equal weights, and a weight of zero
+   acquires a small positive mean.
    Reveals how sensitive a catalyst's rank is to the (largely subjective)
    choice of pillar weights. This generalises the original single-descriptor
    sensitivity tools.
 
 2. **Descriptor-uncertainty bootstrap** - perturbs each descriptor column
-   by Gaussian noise drawn from its own σ column (``BEEF-vdW`` ensemble σ
-   for DFT, ML-prediction σ for ML-derived descriptors, etc.). Reveals
-   how sensitive a catalyst's rank is to the data uncertainty.
+   by noise drawn from its own σ column (for example an ML-prediction σ or
+   a DFT error estimate). Descriptors scored on a log scale (prices, rates,
+   currents) are strictly positive and are perturbed log-normally with mean
+   x and standard deviation σ; all others are perturbed by Gaussian noise.
+   Guard descriptors are never perturbed. Reveals how sensitive a
+   catalyst's rank is to the data uncertainty.
 
 3. **Scoring-range bootstrap** - perturbs the range parameters (``x_min``,
-   ``x_max``) of scoring functions via log-normal noise. Reveals how
+   ``x_max``) of scoring functions by a mean-one log-normal multiplier
+   (parameters equal to zero cannot be scaled and are left unchanged, with a
+   warning). Reveals how
    sensitive a catalyst's rank is to the (often arbitrary) choice of
    normalisation boundaries.
 
 For each catalyst the result is summarised as a rank distribution:
-median, 5th and 95th percentiles, mean, standard deviation. A catalyst
+median, 5th and 95th percentiles, mean, standard deviation, and the fraction
+of draws in which its score was undefined (``frac_nan``). Within each draw,
+ranks are ordinal: exact ties are broken uniformly at random, and candidates
+with an undefined score are placed after all scored candidates. The selection
+probability ``prob_top{k}`` counts only draws in which the candidate had a
+defined score and an ordinal rank of at most k, so over all candidates it
+sums to at most k. These are Monte Carlo propagation bands under the stated
+perturbation model, not resampling confidence intervals. A catalyst
 that is robustly top-tier across the bootstrap (median rank low,
 narrow [p5, p95] band) is a strong candidate for follow-up study.
 
@@ -98,10 +114,12 @@ class SensitivityAnalyzer:
             Number of bootstrap iterations. Default 1000. ≥ 200 is
             recommended for stable percentiles.
         sigma : float, optional
-            Standard deviation of the per-weight Gaussian perturbation.
-            ``0.05`` (5 %) is a defensible default - it spans the user's
-            uncertainty about the pillar trade-off without exploring
-            extreme regimes (e.g. all-cost / all-activity).
+            Standard deviation of the absolute Gaussian perturbation added
+            to each weight before clipping and renormalisation (default
+            0.05, about 15 % of an equal weight of 1/3). The realised
+            spread of each weight is smaller (about 0.041 for three equal
+            weights at σ = 0.05) because renormalisation removes the
+            common-mode part of the noise.
         seed : int | None, optional
             Seed for reproducibility.
         top_k : tuple of int, optional
@@ -136,7 +154,7 @@ class SensitivityAnalyzer:
             asci = self._calculator.asci_score(self._df, weights=tuple(w))
             asci_samples[i] = asci
             # rank descending; NaN ASCI gets max rank
-            rank_samples[i] = self._rank_with_nan_last(asci)
+            rank_samples[i] = self._rank_with_nan_last(asci, rng)
 
         return self._summarise(rank_samples, asci_samples, top_k=top_k)
 
@@ -154,10 +172,14 @@ class SensitivityAnalyzer:
         """Bootstrap rank distributions under descriptor-value uncertainty.
 
         For each descriptor with a non-empty ``uncertainty_column``, the
-        per-row σ values are read from the dataframe and the descriptor
-        is perturbed by :math:`\\mathcal{N}(0, \\sigma_i)` per catalyst
-        per bootstrap sample. Descriptors without a σ-column are not
-        perturbed.
+        per-row σ values are read from the dataframe and the descriptor is
+        perturbed independently per catalyst and per draw: by
+        :math:`\\mathcal{N}(0, \\sigma_i)` in general, and log-normally with
+        mean :math:`x_i` and standard deviation :math:`\\sigma_i` when the
+        descriptor is scored on a log scale (``*_log`` scorers), so prices
+        and rates stay positive. Descriptors without a σ-column, and guard
+        descriptors, are not perturbed. A missing σ for a row whose value is
+        defined raises an error rather than being read as zero.
 
         Parameters
         ----------
@@ -208,15 +230,36 @@ class SensitivityAnalyzer:
             for name in descriptor_sigma_map
         }
         sigmas: dict[str, np.ndarray] = {
-            name: self._df[col].to_numpy(dtype=float, na_value=0.0)
+            name: self._df[col].to_numpy(dtype=float, na_value=np.nan)
             for name, col in descriptor_sigma_map.items()
         }
-        # Sanity: σ must be ≥ 0
+        log_scored = {
+            d.name
+            for pillar in cfg.pillars.values()
+            for d in pillar.descriptors
+            if d.name in descriptor_sigma_map and d.scoring.endswith("_log")
+        }
+        # Sanity: σ must be ≥ 0, and defined wherever the value is defined
         for name, s in sigmas.items():
             if (s < 0).any():
                 raise ValueError(
                     f"σ column for descriptor {name!r} contains negative values"
                 )
+            undefined = np.isnan(s) & ~np.isnan(bases[name])
+            if undefined.any():
+                raise ValueError(
+                    f"σ column {descriptor_sigma_map[name]!r} for descriptor "
+                    f"{name!r} is missing for {int(undefined.sum())} row(s) with a "
+                    "defined value; fill it explicitly (0 means known exactly)"
+                )
+            sigmas[name] = np.nan_to_num(s, nan=0.0)
+        # Log-normal parameters for strictly positive, log-scored descriptors
+        lognorm: dict[str, np.ndarray] = {}
+        for name in log_scored:
+            x = bases[name]
+            with np.errstate(divide="ignore", invalid="ignore"):
+                cv = np.where(x > 0, sigmas[name] / x, np.nan)
+            lognorm[name] = np.sqrt(np.log1p(cv * cv))
 
         n_cat = len(self._df)
         rank_samples = np.empty((n_samples, n_cat), dtype=float)
@@ -226,11 +269,15 @@ class SensitivityAnalyzer:
         df_work = self._df.copy()
         for i in range(n_samples):
             for name, base in bases.items():
-                noise = rng.standard_normal(n_cat) * sigmas[name]
-                df_work[name] = base + noise
+                z = rng.standard_normal(n_cat)
+                if name in lognorm:
+                    s_ln = lognorm[name]
+                    df_work[name] = base * np.exp(s_ln * z - 0.5 * s_ln * s_ln)
+                else:
+                    df_work[name] = base + z * sigmas[name]
             asci = self._calculator.asci_score(df_work)
             asci_samples[i] = asci
-            rank_samples[i] = self._rank_with_nan_last(asci)
+            rank_samples[i] = self._rank_with_nan_last(asci, rng)
 
         return self._summarise(rank_samples, asci_samples, top_k=top_k)
 
@@ -249,11 +296,15 @@ class SensitivityAnalyzer:
     ) -> pd.DataFrame:
         """Bootstrap rank distributions under perturbations of scoring-function range parameters.
 
-        For each of ``n_samples`` iterations, every descriptor parameter
-        whose name appears in ``params_to_perturb`` is multiplied by
-        :math:`\\exp(\\mathcal{N}(0, \\sigma))` (log-normal noise preserving
-        sign and order of magnitude). A new calculator is built from the
-        perturbed config and the ranking is recomputed.
+        For each of ``n_samples`` iterations, every non-zero descriptor
+        parameter whose name appears in ``params_to_perturb`` is multiplied
+        by an independent factor :math:`\\exp(\\mathcal{N}(-\\sigma^2/2, \\sigma))`,
+        whose mean is 1 (no drift of the nominal range). Parameters equal to
+        zero cannot be scaled; they are left unchanged and a warning names
+        them. Guard descriptors are not perturbed. Draws that give an invalid
+        range (``x_max <= x_min``) are redrawn up to 16 times, after which the
+        nominal configuration is used; the number of such fallbacks is
+        stored in ``result.attrs["n_fallback"]``.
 
         Parameters
         ----------
@@ -304,20 +355,39 @@ class SensitivityAnalyzer:
                 f"nothing to perturb"
             )
 
+        zero_params = sorted(
+            f"{d.name}.{k}"
+            for pillar in cfg.pillars.values()
+            for d in pillar.descriptors
+            for k in params_to_perturb
+            if k in d.params and isinstance(d.params[k], int | float) and d.params[k] == 0
+        )
+        if zero_params and sigma > 0:
+            warnings.warn(
+                "parameters equal to zero cannot be scaled and are not perturbed: "
+                + ", ".join(zero_params),
+                stacklevel=2,
+            )
+
         n_cat = len(self._df)
         rank_samples = np.empty((n_samples, n_cat), dtype=float)
         asci_samples = np.empty((n_samples, n_cat), dtype=float)
+        n_fallback = 0
 
         for i in range(n_samples):
             perturbed_cfg = self._perturb_scoring_ranges(
                 rng, cfg, params_to_perturb, sigma
             )
+            if perturbed_cfg is cfg and sigma > 0:
+                n_fallback += 1
             calc = ASCICalculator(perturbed_cfg)
             asci = calc.asci_score(self._df)
             asci_samples[i] = asci
-            rank_samples[i] = self._rank_with_nan_last(asci)
+            rank_samples[i] = self._rank_with_nan_last(asci, rng)
 
-        return self._summarise(rank_samples, asci_samples, top_k=top_k)
+        out = self._summarise(rank_samples, asci_samples, top_k=top_k)
+        out.attrs["n_fallback"] = n_fallback
+        return out
 
     @staticmethod
     def _perturb_scoring_ranges(
@@ -412,11 +482,22 @@ class SensitivityAnalyzer:
                 raise ValueError(f"top_k entries must be ≥ 1, got {k}")
 
     @staticmethod
-    def _rank_with_nan_last(asci: np.ndarray) -> np.ndarray:
-        """1-based descending rank; NaN ASCI scores ranked at the bottom
-        (n_finite + 1 onward, ties allowed)."""
-        s = pd.Series(asci)
-        return s.rank(method="min", ascending=False, na_option="bottom").to_numpy()
+    def _rank_with_nan_last(
+        asci: np.ndarray, rng: np.random.Generator | None = None
+    ) -> np.ndarray:
+        """1-based ordinal descending rank within one draw.
+
+        Exact ties are broken uniformly at random (a random permutation
+        before a stable sort), so ranks are a permutation of 1..n. Undefined
+        (NaN) scores are placed after all defined ones."""
+        a = np.asarray(asci, dtype=float)
+        n = a.size
+        perm = rng.permutation(n) if rng is not None else np.arange(n)
+        key = np.where(np.isnan(a[perm]), np.inf, -a[perm])
+        order = perm[np.argsort(key, kind="stable")]
+        ranks = np.empty(n, dtype=float)
+        ranks[order] = np.arange(1, n + 1, dtype=float)
+        return ranks
 
     @staticmethod
     def _summarise(
@@ -448,9 +529,12 @@ class SensitivityAnalyzer:
                     "ASCI_p95": np.nanpercentile(asci_samples, 95, axis=0),
                 }
             )
-            # NaN-scored catalysts are ranked at the bottom (a finite rank
-            # > n_finite, via _rank_with_nan_last), so ``rank <= k`` is False
-            # for them: they never count as a top-k hit, the intended reading.
+            defined = ~np.isnan(asci_samples)
+            out["frac_nan"] = 1.0 - np.mean(defined, axis=0)
+            # A draw counts as a top-k hit only if the candidate's score was
+            # defined in that draw and its ordinal rank is at most k.
             for k in top_k:
-                out[f"prob_top{int(k)}"] = np.mean(rank_samples <= int(k), axis=0)
+                out[f"prob_top{int(k)}"] = np.mean(
+                    defined & (rank_samples <= int(k)), axis=0
+                )
         return out

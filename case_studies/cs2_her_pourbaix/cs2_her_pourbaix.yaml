@@ -1,5 +1,5 @@
 name: HER
-pathway: acid
+pathway: acid_RPBE_dE_pourbaix_worstcase
 equilibrium_potential: 0.0
 operating_conditions:
   U_op_V_RHE: 0.0
@@ -17,13 +17,15 @@ pillars:
         sigma: 0.15
       direction: volcano
       uncertainty_column: null
-      description: "DFT H-adsorption energy on bimetallic surfaces (GPAW + BEEF-vdW,\
-        \ \u0394E convention). Sabatier optimum at -0.27 eV; \u03C3 = 0.15 eV tolerance\
-        \ per Greeley-N\xF8rskov 2006 PNAS."
+      description: "Electronic H adsorption energy \u0394E_H on bimetallic surfaces\
+        \ (VASP, RPBE). Apex -0.27 eV, i.e. \u0394G_H \u2248 -0.03 eV with the +0.24\
+        \ eV correction of N\xF8rskov et al. (2005), as adopted by Tran & Ulissi (2018)\
+        \ and Oguz et al. (2025); \u03C3 = 0.15 eV is half the width of the Oguz et\
+        \ al. HER window."
       references:
-      - Greeley, J. et al. Nat. Mater. 5, 909 (2006)
-      - "N\xF8rskov, J. K. et al. J. Electrochem. Soc. 152, J23 (2005)"
-      - "Oguz, I. C. et al. (2025) \u2014 bimetallic HER dataset"
+      - "N\xF8rskov, J. K. et al. J. Electrochem. Soc. 152, J23 (2005), doi:10.1149/1.1856988"
+      - Tran, K. & Ulissi, Z. W. Nat. Catal. 1, 696 (2018), doi:10.1038/s41929-018-0142-1
+      - Oguz, I. C. et al. ACS Catal. 15, 19461 (2025), doi:10.1021/acscatal.5c04967
     aggregator: weighted_sum
     aggregator_weights:
     - 1.0
@@ -39,7 +41,7 @@ pillars:
       direction: lower_better
       uncertainty_column: null
       description: "Bulk-Pourbaix decomposition energy at U=0.0 V vs RHE, pH=0.0;\
-        \ soft step \u03C4=0.05 eV/atom (Singh 2017 convention)."
+        \ soft step \u03C4=0.05 eV/atom (design choice)."
       references:
       - Persson, K. A. et al. Phys. Rev. B 85, 235438 (2012)
       - Singh, A. K. et al. Chem. Mater. 29, 10159 (2017)
@@ -52,7 +54,7 @@ pillars:
       direction: lower_better
       uncertainty_column: null
       description: "Bulk-Pourbaix decomposition energy at U=-0.5 V vs RHE, pH=0.0;\
-        \ soft step \u03C4=0.05 eV/atom (Singh 2017 convention)."
+        \ soft step \u03C4=0.05 eV/atom (design choice)."
       references:
       - Persson, K. A. et al. Phys. Rev. B 85, 235438 (2012)
       - Singh, A. K. et al. Chem. Mater. 29, 10159 (2017)
@@ -73,12 +75,11 @@ pillars:
         x_max: 200000.0
       direction: lower_better
       uncertainty_column: null
-      description: "Composition-weighted material cost (USGS MCS 2024 element prices,\
-        \ atomic-fraction averaging \u2014 pre-computed in the Oguz 2025 dataset).\
-        \ Log-normalised on [$0.5, $200 000]/kg."
+      description: 'Material cost in USD per kg of material: mass-fraction-weighted
+        element prices (bundled USGS MCS 2025 snapshot, 2024 estimates). Log-normalised
+        on [$0.5, $200 000]/kg (design choice).'
       references:
-      - USGS Mineral Commodity Summaries 2024
-      - Vesborg & Jaramillo, RSC Adv. 2, 7933 (2012)
+      - USGS Mineral Commodity Summaries 2025, doi:10.3133/mcs2025
     aggregator: weighted_sum
     aggregator_weights:
     - 1.0
@@ -87,13 +88,13 @@ default_weights:
 - 0.3333333333333333
 - 0.3333333333333333
 - 0.3333333333333333
-description: "CS2 \u2014 HER acidic, BEEF-vdW \u0394E activity + worst-case bulk-Pourbaix\
-  \ stability across U \u2208 [\u22120.5, 0] V vs RHE (pH=0, MP-derived). Same 361\
-  \ candidates as CS1; multi-descriptor stability pillar demonstrates the package's\
-  \ `min_worst` aggregator."
+description: "CS2 - HER acidic, \u0394E_H activity (RPBE) + worst-case bulk-Pourbaix\
+  \ stability at U = 0 and -0.5 V vs RHE, pH 0 (computed for this work from Materials\
+  \ Project entries; soft-step \u03C4 = 0.05 eV/atom, design choice). Same 361 candidates\
+  \ as CS1; multi-descriptor stability pillar demonstrates the package's `min_worst`\
+  \ aggregator."
 references:
-- Greeley, J. et al. Nat. Mater. 5, 909 (2006)
-- Oguz, I. C. et al. (2025)
+- Oguz, I. C. et al. ACS Catal. 15, 19461 (2025), doi:10.1021/acscatal.5c04967
 - Persson, K. A. et al. Phys. Rev. B 85, 235438 (2012)
 - Singh, A. K. et al. Chem. Mater. 29, 10159 (2017)
 - Patel, A. M. et al. Phys. Chem. Chem. Phys. 21, 25323 (2019)
