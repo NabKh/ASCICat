@@ -570,7 +570,7 @@ def cmd_gui(args: argparse.Namespace) -> int:
     """Launch the desktop PyQt5 GUI in-process.
 
     The GUI shares every code path with the CLI / library, but adds
-    the table view, a matplotlib plot canvas with twelve plot types,
+    the table view, a matplotlib plot canvas with ten plot types,
     and a non-blocking sensitivity-bootstrap runner.
     """
     try:

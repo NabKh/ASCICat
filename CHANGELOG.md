@@ -41,6 +41,15 @@ Rankings of the case studies change slightly (see `case_studies/README.md`).
   critical-mineral flags for any material; `enrich_dataframe` accepts
   formulas (`composition_column=`).
 
+### Changed
+- GUI: weights start from the loaded configuration and one weight set is used
+  for ranking, plots and sensitivity; the plot menu has ten plot types
+  (Pareto front, rank shift, correlation matrix and sensitivity bands added;
+  redundant plots removed); "Export all" saves every plot as PNG and PDF.
+- Case studies: costs recomputed with mass-fraction weighting
+  (`case_studies/prepare_inputs.py`); CO2RR CHO and COCOH apexes anchored on
+  fcc Cu in OCx24; OER-oxide activity and stability windows revised.
+
 ## [1.0.0] - 2026-06-16
 
 First public release of ASCICat, accompanying the research article.
