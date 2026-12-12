@@ -45,7 +45,7 @@ For comparison, the same fcc-Cu median for *CO is −0.70 eV, close to the
 published −0.67 eV. σ = 0.15 eV for all three is a design choice. The
 anchors can be recomputed with `prepare_inputs.cu_anchor()`.
 
-## Result (ASCICat 1.1.0)
+## Result (ASCICat 1.0.0)
 
 | Pathway | Top 1 | ASCI |
 |---|---|---|

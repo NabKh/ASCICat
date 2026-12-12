@@ -104,12 +104,12 @@ print(ranked.nlargest(10, "ASCI_score")[["formula", "ASCI_score", "eta_OER", "E_
   of Tran et al.
 - Stability [0, 1.7] eV/atom (design choice): spans all 190 candidates
   (maximum 1.66), so none of the nanoscale-stabilised oxides of Tran et al.
-  scores zero. (ASCICat 1.0 used [0, 0.8], which gave 29 of Tran's 68
+  scores zero. (The June 2026 code used [0, 0.8], which gave 29 of Tran's 68
   nanoscale-stabilised candidates a stability score of zero.) Tran et al. call
   E_PBX ≤ 0.5 eV/atom bulk-stable: 122 candidates; the other 68 are their
   nanoscale-stabilised candidates.
 
-## Result (ASCICat 1.1.0)
+## Result (ASCICat 1.0.0)
 
 | Rank | Formula | ASCI | η (V) | E\_PBX (eV/atom) | Cost ($/kg) |
 |------|---------|------|-------|------------|-------------|

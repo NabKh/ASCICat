@@ -62,7 +62,7 @@ from ascicat.spec import (
 )
 from ascicat.viz import PILLAR_COLORS, ResultsVisualizer, render_panel_set
 
-__version__ = "1.1.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "__version__",

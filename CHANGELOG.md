@@ -7,55 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-12
+## [1.0.0] - unreleased
 
-Corrections and additions made while preparing the research article.
-Rankings of the case studies change slightly (see `case_studies/README.md`).
-
-### Fixed
-- Selection probability `prob_top{k}`: a draw counts only if the candidate's
-  score is defined, and exact ties are broken at random, so the column sums
-  to at most k. New column `frac_nan`.
-- Descriptor-uncertainty bootstrap: a missing σ for a defined value now raises
-  instead of being read as zero; descriptors scored on a log scale (prices,
-  rates) are perturbed log-normally and stay positive.
-- Scoring-range bootstrap: docstring matches the mean-one log-normal
-  multiplier; parameters equal to zero are reported; fallbacks are counted in
-  `result.attrs["n_fallback"]`.
-- Entropy weights are computed on min-max normalised columns
-  (`normalize=False` restores the 1.0 behaviour).
-- Non-finite weights and scorer parameters are rejected; numeric strings in
-  YAML parameters (`1e5`) are read as numbers.
-- Price table: values checked against USGS Mineral Commodity Summaries 2025
-  (2024 estimates); Mo, Re, Sb, Bi, Ge, V and others corrected. Critical-mineral
-  flags: Os is not on the US 2025 list; graphite (C), phosphate (P) and
-  potash (K) added. Production shares without an MCS table are flagged
-  as estimates.
-- Wrong or unresolvable references removed or corrected; physics of several
-  docstrings corrected (surface-energy argument, *OCHO binds through O,
-  US 2025 status of Cu, Ag, Bi, Sn, Pb); design choices labelled as such.
-
-### Added
-- `ascicat.prices.composition`: composition parsing and mass-fraction-weighted
-  price, HHI (most concentrated constituent, or mass-weighted) and
-  critical-mineral flags for any material; `enrich_dataframe` accepts
-  formulas (`composition_column=`).
-
-### Changed
-- GUI: weights start from the loaded configuration and one weight set is used
-  for ranking, plots and sensitivity; the plot menu has ten plot types
-  (Pareto front, rank shift, correlation matrix and sensitivity bands added;
-  redundant plots removed); "Export all" saves every plot as PNG and PDF.
-- Case studies: costs recomputed with mass-fraction weighting
-  (`case_studies/prepare_inputs.py`); CO2RR CHO and COCOH apexes anchored on
-  fcc Cu in OCx24; OER-oxide activity and stability windows revised.
-
-## [1.0.0] - 2026-06-16
-
-First public release of ASCICat, accompanying the research article.
-Five entries below were corrected in 1.1.0 where they
-misdescribed the 1.0.0 code (references, OER and NRR defaults, weight
-bootstrap, GUI plot count).
+First release of ASCICat, accompanying the research article.
 
 ### Added
 
@@ -136,7 +90,7 @@ bootstrap, GUI plot count).
 - `ascicat` CLI with 12 subcommands (`list-reactions`, `info`,
   `dump-config`, `rank`, `sensitivity`, `enrich-prices`, `figures`,
   `analyze`, `batch`, `examples`, `cite`, `gui`).
-- Desktop GUI (PyQt5 + matplotlib) with six plot types in its plot menu and a sensitivity-bootstrap runner.
+- Desktop GUI (PyQt5 + matplotlib) with ten plot types and a sensitivity-bootstrap runner.
 
 #### Legacy single-descriptor adapter
 - `upgrade_legacy_config(legacy_cfg)` - duck-typed adapter that wraps
@@ -149,6 +103,48 @@ bootstrap, GUI plot count).
   aggregator, legacy adapter, calculator, sensitivity, prices, reaction
   registry, CLI, viz, analyze, batch.
 
-[Unreleased]: https://github.com/NabKh/ASCICat/compare/v1.1.0...HEAD
-[1.1.0]: https://github.com/NabKh/ASCICat/releases/tag/v1.1.0
+### Changes since the code was first made public (June 2026)
+
+Corrections and additions made while preparing the research article;
+case-study rankings changed accordingly (see `case_studies/README.md`).
+
+#### Fixed
+- Selection probability `prob_top{k}`: a draw counts only if the candidate's
+  score is defined, and exact ties are broken at random, so the column sums
+  to at most k. New column `frac_nan`.
+- Descriptor-uncertainty bootstrap: a missing σ for a defined value now raises
+  instead of being read as zero; descriptors scored on a log scale (prices,
+  rates) are perturbed log-normally and stay positive.
+- Scoring-range bootstrap: docstring matches the mean-one log-normal
+  multiplier; parameters equal to zero are reported; fallbacks are counted in
+  `result.attrs["n_fallback"]`.
+- Entropy weights are computed on min-max normalised columns
+  (`normalize=False` applies the formula to raw values).
+- Non-finite weights and scorer parameters are rejected; numeric strings in
+  YAML parameters (`1e5`) are read as numbers.
+- Price table: values checked against USGS Mineral Commodity Summaries 2025
+  (2024 estimates); Mo, Re, Sb, Bi, Ge, V and others corrected. Critical-mineral
+  flags: Os is not on the US 2025 list; graphite (C), phosphate (P) and
+  potash (K) added. Production shares without an MCS table are flagged
+  as estimates.
+- Wrong or unresolvable references removed or corrected; physics of several
+  docstrings corrected (surface-energy argument, *OCHO binds through O,
+  US 2025 status of Cu, Ag, Bi, Sn, Pb); design choices labelled as such.
+
+#### Added
+- `ascicat.prices.composition`: composition parsing and mass-fraction-weighted
+  price, HHI (most concentrated constituent, or mass-weighted) and
+  critical-mineral flags for any material; `enrich_dataframe` accepts
+  formulas (`composition_column=`).
+
+#### Changed
+- GUI: weights start from the loaded configuration and one weight set is used
+  for ranking, plots and sensitivity; the plot menu has ten plot types
+  (Pareto front, rank shift, correlation matrix and sensitivity bands added;
+  redundant plots removed); "Export all" saves every plot as PNG and PDF.
+- Case studies: costs recomputed with mass-fraction weighting
+  (`case_studies/prepare_inputs.py`); CO2RR CHO and COCOH apexes anchored on
+  fcc Cu in OCx24; OER-oxide activity and stability windows revised.
+
+[Unreleased]: https://github.com/NabKh/ASCICat/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/NabKh/ASCICat/releases/tag/v1.0.0

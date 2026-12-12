@@ -32,7 +32,7 @@ The two stability descriptors are combined with `min_worst`: a surface is
 stable only if its bulk phase survives both potentials. The soft step
 exp(−max(0, ΔG_pbx)/τ) and τ = 0.05 eV/atom are design choices.
 
-## Result (ASCICat 1.1.0)
+## Result (ASCICat 1.0.0)
 
 | Rank | Hit (facet) | ASCI |
 |---|---|---|

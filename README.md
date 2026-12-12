@@ -7,7 +7,7 @@
 [![tests](https://github.com/NabKh/ASCICat/actions/workflows/tests.yml/badge.svg)](https://github.com/NabKh/ASCICat/actions/workflows/tests.yml)
 [![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://pypi.org/project/ascicat)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![status](https://img.shields.io/badge/version-1.1.0-green)](CHANGELOG.md)
+[![status](https://img.shields.io/badge/version-1.0.0-green)](CHANGELOG.md)
 [![DOI](https://img.shields.io/badge/DOI-pending-lightgrey)](CITATION.cff)
 
 ASCICat ranks electrocatalyst candidates by combining three pillars
@@ -32,7 +32,7 @@ bimetallics in Oguz et al., *ACS Catal.* **15**, 19461 (2025),
 doi:10.1021/acscatal.5c04967, and generalises it to any reaction and to
 computed or measured descriptors.
 
-> **Version 1.1.0**: release accompanying the research article.
+> **Version 1.0.0**: first release, accompanying the research article.
 
 ---
 
@@ -276,7 +276,7 @@ out, the accompanying article:
   title   = {{ASCICat: Activity-Stability-Cost Integrated Catalyst Discovery}},
   year    = {2026},
   url     = {https://github.com/NabKh/ASCICat},
-  version = {1.1.0}
+  version = {1.0.0}
 }
 ```
 

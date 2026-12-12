@@ -254,7 +254,7 @@ def entropy_weights(matrix: np.ndarray, *, normalize: bool = True) -> np.ndarray
     [0, 1], so the weights depend on the relative spread of each criterion
     and not on its offset (on raw values, adding a constant to a column
     changes its weight). ``normalize=False`` applies the entropy formula to
-    the raw values, as in ASCICat 1.0.
+    the raw values.
 
     .. warning::
         These weights reflect *spread in the data*, not scientific importance.

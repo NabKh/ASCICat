@@ -6,7 +6,7 @@ from __future__ import annotations
 def test_package_imports() -> None:
     import ascicat
 
-    assert ascicat.__version__ == "1.1.0"
+    assert ascicat.__version__ == "1.0.0"
 
 
 def test_subpackages_import() -> None:
