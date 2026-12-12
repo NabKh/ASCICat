@@ -22,7 +22,10 @@ pillars; only the activity descriptor's intermediate and apex change.
   table): `DFT_ads_E_C`, `DFT_ads_E` / `DFT_ads_E_CO`, `DFT_ads_E_CHO`,
   `DFT_ads_E_COCOH` = `C_min_sp_e`, `CO_min_sp_e`, `CHO_min_sp_e`,
   `COCOH_min_sp_e` (VASP, RPBE, AdsorbML pipeline); `surface_energy` = OCx24
-  `cleavage_energy`. In each pathway file `DFT_ads_E` holds the energy of that
+  `cleavage_energy`. OCx24 does not state its units; they are J/m²: for pure
+  metals, where the cleavage energy equals the surface energy, OCx24 gives
+  Cu(111) 1.10, Pd(111) 1.11, Ag and Au about 0.6-0.7, the magnitudes of metal
+  surface energies in J/m² (in eV/Å² they would be 16 times too large). In each pathway file `DFT_ads_E` holds the energy of that
   pathway's intermediate.
 - **Computed here**: `Cost`, mass-fraction-weighted price of the surface
   composition `slab_comp` from the bundled USGS MCS 2025 table
