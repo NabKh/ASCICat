@@ -77,6 +77,7 @@ _REGISTRY: dict[tuple[str, str | None], _FactoryT] = {
     ("HER", "acid"): _her_acid,
     ("HER", "alkaline"): _her_alkaline,
     # OER
+    ("OER", None): oer_acid.default_config,  # default → acid
     ("OER", "acid"): oer_acid.default_config,
     ("OER", "alkaline"): oer_alkaline.default_config,
     # ORR
@@ -121,11 +122,6 @@ def get_default_config(
     key = (reaction.upper(), pathway)
     if key in _REGISTRY:
         return _REGISTRY[key]()
-
-    # Fallback: try the reaction's "default" entry
-    fallback = (reaction.upper(), None)
-    if fallback in _REGISTRY:
-        return _REGISTRY[fallback]()
 
     available = sorted(_REGISTRY.keys(), key=lambda kv: (kv[0], kv[1] or ""))
     raise KeyError(

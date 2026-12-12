@@ -1,11 +1,13 @@
-# Global production shares per element, percentage, 2024-2025 averages.
+# Global production shares per element, percent of world mine or refinery output.
 #
-# Source: USGS Mineral Commodity Summaries 2025 (Country Production tables).
-# For elements without USGS-published shares (some REEs, Os) we use the
-# best available trade-data estimate; entries are flagged with `_estimated: true`.
+# Intended source: USGS Mineral Commodity Summaries 2025 (2024 estimates).
+# Entries flagged `_estimated: true` have no MCS country table (Os, Rh, Ir, Ru,
+# Ge, Nd, Dy, Tb) and are estimates. Entries flagged `_not_mcs2025: true` were
+# found to differ from MCS 2025 by several percentage points (older-year data).
+# Values were entered by hand (fetch_usgs.py is a stub). Non-numeric keys are
+# ignored by the HHI calculation.
 #
 # Each element's shares should sum to ~100. The HHI computer normalises if not.
-# Refresh annually via ascicat/prices/fetch_usgs.py.
 
 snapshot_year: 2026
 unit: percent
@@ -19,6 +21,7 @@ shares:
     Canada: 4
     United States: 3
     Other: 3
+    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
   Pd:
     Russia: 38
     South Africa: 37
@@ -26,24 +29,28 @@ shares:
     United States: 7
     Zimbabwe: 4
     Other: 5
+    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
   Rh:
     South Africa: 81
     Russia: 11
     Zimbabwe: 6
     United States: 1
     Other: 1
+    _estimated: true   # MCS 2025 has no country table for this element
   Ir:
     South Africa: 85
     Russia: 8
     Zimbabwe: 5
     United States: 1
     Other: 1
+    _estimated: true   # MCS 2025 has no country table for this element
   Ru:
     South Africa: 80
     Russia: 12
     Zimbabwe: 5
     United States: 2
     Other: 1
+    _estimated: true   # MCS 2025 has no country table for this element
   Os:
     South Africa: 80
     Russia: 12
@@ -59,6 +66,7 @@ shares:
     Australia: 4
     Canada: 4
     Other: 7
+    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
   Ni:
     Indonesia: 50
     Philippines: 13
@@ -67,6 +75,7 @@ shares:
     Australia: 6
     Canada: 5
     Other: 11
+    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
   Cu:
     Chile: 25
     Peru: 11
@@ -92,6 +101,7 @@ shares:
     Peru: 12
     Mexico: 6
     Other: 8
+    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
   W:
     China: 81
     Vietnam: 4
@@ -121,6 +131,7 @@ shares:
     Nigeria: 7
     China: 7
     Other: 17
+    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
 
   # Battery
   Li:
@@ -140,12 +151,14 @@ shares:
     Russia: 27
     United States: 6
     Other: 7
+    _estimated: true   # MCS 2025 has no country table for this element
   In:
     China: 56
     South Korea: 20
     Japan: 10
     Canada: 5
     Other: 9
+    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
   Bi:
     China: 76
     Laos: 8
@@ -158,6 +171,7 @@ shares:
     Russia: 6
     Burma: 5
     Other: 14
+    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
 
   # Bulk metals - diversified, low concentration
   Fe:
@@ -189,12 +203,15 @@ shares:
     United States: 16
     Myanmar: 9
     Other: 3
+    _estimated: true   # MCS 2025 has no country table for this element
   Dy:
     China: 88
     Other: 12
+    _estimated: true   # MCS 2025 has no country table for this element
   Tb:
     China: 88
     Other: 12
+    _estimated: true   # MCS 2025 has no country table for this element
 
   # Light s-block metals (Mg) - concentrated in China
   Mg:

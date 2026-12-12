@@ -8,7 +8,6 @@ on ``$PATH``. Twelve subcommands::
     ascicat dump-config <reaction> [--pathway P] -o config.yaml
     ascicat rank ((--reaction R [--pathway P]) | --config FILE)
                  -i INPUT -o OUTPUT [--weights wA,wS,wC]
-                 [--include-descriptor-scores / --no-descriptor-scores]
     ascicat sensitivity ((--reaction R [--pathway P]) | --config FILE)
                         -i INPUT -o OUTPUT
                         [-n N] [--mode {weights,descriptor}] [--sigma σ] [--seed S]
@@ -25,7 +24,7 @@ on ``$PATH``. Twelve subcommands::
     ascicat batch <config.json>
     ascicat examples [--reaction R] [-o OUTDIR] [--with-figures]
     ascicat cite [--format {bibtex,plain}]
-    ascicat gui [--port N] [--host H]
+    ascicat gui
 
 Input / output formats are inferred from extension: ``.csv``, ``.tsv``,
 ``.json``, ``.xlsx`` / ``.xls``. The CLI exits 0 on success, 1 on a
@@ -423,6 +422,11 @@ def cmd_batch(args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------
 
 
+def _with_bundled_prices(df: pd.DataFrame) -> pd.DataFrame:
+    """Add cost, HHI and US-critical columns from the bundled tables."""
+    return enrich_dataframe(df, element_column="element")
+
+
 def _example_dataset(reaction: str) -> pd.DataFrame:
     """Hand-crafted candidate set for whichever example reaction is asked.
 
@@ -433,16 +437,14 @@ def _example_dataset(reaction: str) -> pd.DataFrame:
     if rxn == "HER":
         return pd.DataFrame(
             {
-                "name": ["Pt", "Pd", "Ni", "MoS2_edge", "Au", "Cu"],
+                "name": ["Pt", "Pd", "Ni", "Mo", "Au", "Cu"],
                 "element": ["Pt", "Pd", "Ni", "Mo", "Au", "Cu"],
                 "dG_H": [-0.09, -0.18, -0.28, 0.06, 0.30, 0.10],
                 "dG_H_sigma": [0.05, 0.06, 0.07, 0.10, 0.08, 0.06],
                 "surface_energy": [2.49, 2.00, 2.45, 0.50, 1.51, 1.79],
                 "dG_pbx_at_0V_pH0": [0.00, 0.00, 0.05, 0.00, 0.00, 0.00],
-                "cost_USD_per_kg": [32_000.0, 50_000.0, 18.0, 200.0, 75_000.0, 9.0],
-                "HHI": [6800, 6800, 1500, 4500, 1200, 1500],
             }
-        )
+        ).pipe(_with_bundled_prices)
     if rxn == "OER":
         # Acidic OER (PEM-electrolyzer relevant). Built-in OER/acid expects
         # bulk-Pourbaix at U=1.5 V, pH=0 and Cherevko S-number (log scale,
@@ -452,30 +454,24 @@ def _example_dataset(reaction: str) -> pd.DataFrame:
         return pd.DataFrame(
             {
                 "name": ["IrO2", "RuO2", "NiOOH", "Co3O4", "Fe-doped-NiOOH", "MnO2"],
-                "element": ["Ir", "Ru", "Ni", "Co", "Fe", "Mn"],
+                "element": ["IrO2", "RuO2", "NiO2H", "Co3O4", "NiO2H", "MnO2"],
                 "dG_O_minus_dG_OH": [1.55, 1.45, 1.80, 1.95, 1.65, 2.10],
                 "dG_O_minus_dG_OH_sigma": [0.10, 0.10, 0.15, 0.15, 0.15, 0.20],
                 "eta_theo": [0.32, 0.22, 0.57, 0.72, 0.42, 0.87],
                 "dG_pbx_at_1.5V_pH0": [0.00, 0.05, 0.40, 0.30, 0.35, 0.50],
                 "S_number": [3.0e6, 5.0e5, 1.5e3, 2.0e3, 1.8e3, 1.0e3],
-                "cost_USD_per_kg": [55_000.0, 14_000.0, 18.0, 30.0, 0.5, 1.5],
-                "HHI": [6500, 5500, 1500, 5500, 1500, 1500],
-                "is_us_critical_2025": [1, 0, 0, 1, 0, 1],
             }
-        )
+        ).pipe(_with_bundled_prices)
     if rxn == "ORR":
         return pd.DataFrame(
             {
                 "name": ["Pt", "Pd", "Pt3Ni", "Pt3Co", "Au", "Ag"],
-                "element": ["Pt", "Pd", "Pt", "Pt", "Au", "Ag"],
+                "element": ["Pt", "Pd", "Pt3Ni", "Pt3Co", "Au", "Ag"],
                 "dG_OH": [0.86, 0.95, 0.92, 0.93, 0.40, 0.55],
                 "dG_OH_sigma": [0.05, 0.05, 0.06, 0.06, 0.10, 0.10],
                 "dG_pbx_at_0.85V_pH0": [0.00, 0.05, 0.05, 0.10, 0.00, 0.10],
-                "cost_USD_per_kg": [32_000.0, 50_000.0, 28_000.0, 25_000.0, 75_000.0, 800.0],
-                "HHI": [6800, 6800, 6500, 6300, 1200, 1500],
-                "is_us_critical_2025": [1, 1, 1, 1, 0, 0],
             }
-        )
+        ).pipe(_with_bundled_prices)
     raise SystemExit(
         f"no built-in example dataset for reaction {reaction!r}; "
         f"available examples: HER, OER, ORR"
@@ -570,7 +566,7 @@ def cmd_gui(args: argparse.Namespace) -> int:
     """Launch the desktop PyQt5 GUI in-process.
 
     The GUI shares every code path with the CLI / library, but adds
-    the table view, a matplotlib plot canvas with twelve plot types,
+    the table view, a matplotlib plot canvas with ten plot types,
     and a non-blocking sensitivity-bootstrap runner.
     """
     try:

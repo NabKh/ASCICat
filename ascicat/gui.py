@@ -16,11 +16,13 @@ through five tabs:
     3. Results           - top-N table with dynamic columns adapted to the
                            reaction's descriptors, headline statistics,
                            CSV export of the table or the full ranking.
-    4. Visualization     - twelve plot types (4 publication panels + 4 pillar
-                           trade-offs + 4 new ASCICat additions: Pareto subset,
-                           correlation heatmap, per-element bar chart, weight-
-                           sensitivity rank-confidence). Embedded matplotlib
-                           toolbar; per-plot save and a one-click "export all".
+    4. Visualization     - ten plot types: the four publication panels
+                           (score space, volcano, iso-contours, top-N bars),
+                           pillar score distributions, ternary projection,
+                           Pareto front, rank shift across weight presets,
+                           correlation matrix and the sensitivity rank bands.
+                           Embedded matplotlib toolbar; per-plot save and a
+                           one-click "export all" of every plot in the list.
     5. Sensitivity       - weight-perturbation bootstrap with rank percentile
                            bands; descriptor-σ bootstrap when σ columns are
                            present; scoring-range bootstrap for x_min / x_max
@@ -39,7 +41,6 @@ import platform as _platform
 import sys
 import traceback
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -125,52 +126,55 @@ _MONO_FONT = (
     else "Monospace"
 )
 
-# Curated plot list. Names follow electrocatalysis literature
-# conventions: Sabatier volcano, ternary projection, score space,
-# iso-contours - what an experimentalist or computational catalysis
-# researcher uses to discuss multi-objective screening results.
-_ESSENTIAL_PLOTS = (
-    "Activity-Stability-Cost score space (3D)",
-    "Sabatier volcano (activity descriptor vs ranking)",
-    "Top-N catalysts: activity / stability / cost contributions",
-    "Pillar score distributions (S_A, S_S, S_C, ASCI)",
-    "Activity-Stability-Cost ternary projection",
-    "ASCI iso-contours in (activity descriptor, log-cost) plane",
-)
+# Plot list shown in the Visualization tab. Every entry maps to one render
+# method in ``_PLOT_METHODS``; "Export all" writes exactly this list.
+_PLOT_SCORE_SPACE = "Activity-Stability-Cost score space (3D)"
+_PLOT_VOLCANO = "Sabatier volcano (activity descriptor vs ranking)"
+_PLOT_TOP_BARS = "Top-N catalysts: activity / stability / cost contributions"
+_PLOT_DISTRIBUTIONS = "Pillar score distributions (S_A, S_S, S_C, ASCI)"
+_PLOT_TERNARY = "Activity-Stability-Cost ternary projection"
+_PLOT_ISO = "ASCI iso-contours in (activity descriptor, log-cost) plane"
+_PLOT_PARETO = "Pareto-optimal front (non-dominated candidates, 3D)"
+_PLOT_WEIGHT_SHIFT = "Rank shift across weight presets"
+_PLOT_CORRELATION = "Correlation matrix (descriptors, pillar scores, ASCI)"
+_PLOT_SENS_BANDS = "Sensitivity rank bands (5-95 %, last bootstrap)"
 
-# Kept for back-compat with internal dispatch logic that still maps
-# old plot-type strings to render methods. Empty supporting set: the
-# gallery and the dropdown only show the curated essentials.
-_SUPPORTING_PLOTS: tuple[str, ...] = ()
-_PLOT_TYPES = _ESSENTIAL_PLOTS + _SUPPORTING_PLOTS
+_PLOT_METHODS: dict[str, str] = {
+    _PLOT_SCORE_SPACE: "_plot_panel_a",
+    _PLOT_VOLCANO: "_plot_panel_b",
+    _PLOT_TOP_BARS: "_plot_panel_d",
+    _PLOT_DISTRIBUTIONS: "_plot_score_distributions",
+    _PLOT_TERNARY: "_plot_ternary",
+    _PLOT_ISO: "_plot_panel_c",
+    _PLOT_PARETO: "_plot_pareto_front",
+    _PLOT_WEIGHT_SHIFT: "_plot_weight_scenario_matrix",
+    _PLOT_CORRELATION: "_plot_correlation_heatmap",
+    _PLOT_SENS_BANDS: "_plot_sensitivity_bands",
+}
+_PLOT_TYPES: tuple[str, ...] = tuple(_PLOT_METHODS)
 
+# File stems used by "Export all" (prefixed with the plot's list position).
+_PLOT_FILE_STEMS: dict[str, str] = {
+    _PLOT_SCORE_SPACE: "score_space_3d",
+    _PLOT_VOLCANO: "volcano_vs_rank",
+    _PLOT_TOP_BARS: "top_n_pillar_bars",
+    _PLOT_DISTRIBUTIONS: "score_distributions",
+    _PLOT_TERNARY: "ternary_projection",
+    _PLOT_ISO: "asci_iso_contours",
+    _PLOT_PARETO: "pareto_front_3d",
+    _PLOT_WEIGHT_SHIFT: "rank_shift_weight_presets",
+    _PLOT_CORRELATION: "correlation_matrix",
+    _PLOT_SENS_BANDS: "sensitivity_rank_bands",
+}
 
-# Periodic-table layout used by the element heatmap. Each entry is
-# (symbol, period, group). Periods 1–7 plus lanthanides/actinides on rows 8–9.
-_PERIODIC_TABLE_LAYOUT: tuple[tuple[str, int, int], ...] = (
-    ("H", 1, 1), ("He", 1, 18),
-    ("Li", 2, 1), ("Be", 2, 2),
-    ("B", 2, 13), ("C", 2, 14), ("N", 2, 15), ("O", 2, 16), ("F", 2, 17), ("Ne", 2, 18),
-    ("Na", 3, 1), ("Mg", 3, 2),
-    ("Al", 3, 13), ("Si", 3, 14), ("P", 3, 15), ("S", 3, 16), ("Cl", 3, 17), ("Ar", 3, 18),
-    ("K", 4, 1), ("Ca", 4, 2),
-    ("Sc", 4, 3), ("Ti", 4, 4), ("V", 4, 5), ("Cr", 4, 6), ("Mn", 4, 7),
-    ("Fe", 4, 8), ("Co", 4, 9), ("Ni", 4, 10), ("Cu", 4, 11), ("Zn", 4, 12),
-    ("Ga", 4, 13), ("Ge", 4, 14), ("As", 4, 15), ("Se", 4, 16), ("Br", 4, 17), ("Kr", 4, 18),
-    ("Rb", 5, 1), ("Sr", 5, 2),
-    ("Y", 5, 3), ("Zr", 5, 4), ("Nb", 5, 5), ("Mo", 5, 6), ("Tc", 5, 7),
-    ("Ru", 5, 8), ("Rh", 5, 9), ("Pd", 5, 10), ("Ag", 5, 11), ("Cd", 5, 12),
-    ("In", 5, 13), ("Sn", 5, 14), ("Sb", 5, 15), ("Te", 5, 16), ("I", 5, 17), ("Xe", 5, 18),
-    ("Cs", 6, 1), ("Ba", 6, 2),
-    ("La", 8, 3), ("Ce", 8, 4), ("Pr", 8, 5), ("Nd", 8, 6), ("Pm", 8, 7),
-    ("Sm", 8, 8), ("Eu", 8, 9), ("Gd", 8, 10), ("Tb", 8, 11), ("Dy", 8, 12),
-    ("Ho", 8, 13), ("Er", 8, 14), ("Tm", 8, 15), ("Yb", 8, 16), ("Lu", 8, 17),
-    ("Hf", 6, 4), ("Ta", 6, 5), ("W", 6, 6), ("Re", 6, 7),
-    ("Os", 6, 8), ("Ir", 6, 9), ("Pt", 6, 10), ("Au", 6, 11), ("Hg", 6, 12),
-    ("Tl", 6, 13), ("Pb", 6, 14), ("Bi", 6, 15), ("Po", 6, 16), ("At", 6, 17), ("Rn", 6, 18),
-    ("Fr", 7, 1), ("Ra", 7, 2),
-    ("Ac", 9, 3), ("Th", 9, 4), ("Pa", 9, 5), ("U", 9, 6),
-)
+# Plots on which the "Top-N labels" control names the best candidates.
+# The others already name candidates on an axis or show no candidates.
+_LABELLED_PLOTS = frozenset({
+    _PLOT_SCORE_SPACE, _PLOT_VOLCANO, _PLOT_TERNARY, _PLOT_ISO, _PLOT_PARETO,
+})
+
+# Marker stored as itemData of the reaction-combo entry for a loaded YAML.
+_CUSTOM_CFG_DATA = "__custom_yaml__"
 
 _TABLE_READERS = {
     ".csv": lambda p: pd.read_csv(p),
@@ -293,6 +297,8 @@ class CalculationWorker(QThread):
             )
             self.progress.emit(90, "Sorting by ASCI…")
             ranked = ranked.sort_values("ASCI_score", ascending=False, kind="stable")
+            if self.weights is not None:
+                ranked.attrs["ascicat_weights"] = tuple(float(x) for x in self.weights)
             self.progress.emit(100, "Complete.")
             self.finished.emit(ranked)
         except Exception:  # noqa: BLE001
@@ -300,7 +306,13 @@ class CalculationWorker(QThread):
 
 
 class SensitivityWorker(QThread):
-    """Run weight, descriptor, or scoring-range sensitivity bootstrap in a background thread."""
+    """Run weight, descriptor, or scoring-range sensitivity bootstrap in a background thread.
+
+    The GUI passes a config whose ``default_weights`` are the slider weights
+    (``ASCICatMainWindow._weighted_cfg``), so every mode is evaluated at the
+    same weights as the Results tab: the weight bootstrap perturbs around
+    them, and the descriptor and scoring-range bootstraps score with them.
+    """
 
     progress = pyqtSignal(int, str)
     finished = pyqtSignal(object)
@@ -347,6 +359,7 @@ class SensitivityWorker(QThread):
                 out = sa.descriptor_uncertainty_bootstrap(
                     n_samples=self.n_samples, seed=self.seed, top_k=self.top_k
                 )
+            out.attrs["ascicat_weights"] = tuple(self.cfg.default_weights)
             self.progress.emit(100, "Bootstrap complete.")
             self.finished.emit(out)
         except (ValueError, KeyError) as exc:
@@ -378,6 +391,20 @@ class ASCICatMainWindow(QMainWindow):
         self.batch_df: pd.DataFrame | None = None
         self.calc_worker: CalculationWorker | None = None
         self.sens_worker: SensitivityWorker | None = None
+        # One weight set drives every computation: the slider weights.
+        # Sliders have 0.01 resolution, so the exact weights last set from
+        # the config or a preset are kept alongside the slider positions
+        # they map to; while the sliders still sit there, the exact values
+        # are used (so the GUI reproduces the library for e.g. 1/3 each).
+        self._exact_weights: tuple[float, float, float] | None = None
+        self._exact_weight_ticks: tuple[int, int, int] | None = None
+        self.ranked_weights: tuple[float, float, float] | None = None
+        self.sensitivity_weights: tuple[float, float, float] | None = None
+        self._last_builtin_index: int = 0
+        # Filled by the plot methods during a render: what Top-N labels and
+        # the descriptor-interval crop act on (see _register_label_points).
+        self._label_targets: list[tuple] = []
+        self._crop_targets: list[tuple] = []
 
         # ----- Window properties -------------------------------------------
         self.setWindowTitle(f"ASCICat {__version__}")
@@ -541,8 +568,12 @@ class ASCICatMainWindow(QMainWindow):
         config_group = QGroupBox("Reaction configuration")
         c_lay = QGridLayout(config_group)
 
-        c_lay.addWidget(QLabel("Built-in reaction:"), 0, 0)
+        c_lay.addWidget(QLabel("Reaction:"), 0, 0)
         self.reaction_combo = QComboBox()
+        self.reaction_combo.setToolTip(
+            "Built-in reactions, plus the loaded custom YAML (marked 'Custom') "
+            "when one is active. Picking a built-in clears the custom YAML."
+        )
         self.reaction_combo.currentIndexChanged.connect(self._on_reaction_changed)
         c_lay.addWidget(self.reaction_combo, 0, 1, 1, 3)
 
@@ -606,6 +637,13 @@ class ASCICatMainWindow(QMainWindow):
         # Presets
         preset_row = QHBoxLayout()
         preset_row.addWidget(QLabel("Presets:"))
+        self.cfg_weights_btn = QPushButton("Config default\n(-)")
+        self.cfg_weights_btn.setToolTip(
+            "Reset the sliders to the default_weights of the loaded reaction "
+            "configuration (what the library and CLI use)."
+        )
+        self.cfg_weights_btn.clicked.connect(self._reset_weights_to_config)
+        preset_row.addWidget(self.cfg_weights_btn)
         for label, weights in DEFAULT_WEIGHT_SCENARIOS:
             btn = QPushButton(f"{label}\n({weights[0]:.2f}, {weights[1]:.2f}, {weights[2]:.2f})")
             btn.clicked.connect(lambda _checked, w=weights: self._apply_weight_preset(w))
@@ -630,10 +668,8 @@ class ASCICatMainWindow(QMainWindow):
         )
         for s in (self.w_a_slider, self.w_s_slider, self.w_c_slider):
             s.valueChanged.connect(self._sync_weights_from_sliders)
-        # Defaults: equal
-        self.w_a_slider.setValue(33)
-        self.w_s_slider.setValue(33)
-        self.w_c_slider.setValue(34)
+        # Initial positions come from the first reaction's default_weights
+        # (set in _on_config_loaded when the reaction combo is populated).
         slider_grid.addWidget(self.weight_sum_label, 3, 1)
         w_lay.addLayout(slider_grid)
         layout.addWidget(w_group)
@@ -809,9 +845,9 @@ class ASCICatMainWindow(QMainWindow):
           - "Crop to descriptor interval" - apply the user's edited
             x_min/x_max/x_star±sigma thresholds to the plot axes so we
             zoom into the active interval rather than the whole spectrum.
-          - "Top-N labels" - number of catalysts whose names are drawn
-            on the figure as text annotations.
-          - "Export all" - save every essential plot as a PNG bundle.
+          - "Top-N labels" - number of best-ranked catalysts whose names
+            are drawn on the plots listed in ``_LABELLED_PLOTS``.
+          - "Export all" - save every plot in the dropdown (PNG + PDF).
         """
         tab = QWidget()
         layout = QVBoxLayout(tab)
@@ -821,15 +857,16 @@ class ASCICatMainWindow(QMainWindow):
         ctrl = QHBoxLayout()
         ctrl.addWidget(QLabel("Plot:"))
         self.plot_combo = QComboBox()
-        for name in _ESSENTIAL_PLOTS:
+        for name in _PLOT_TYPES:
             self.plot_combo.addItem(name)
         self.plot_combo.currentTextChanged.connect(self._on_plot_combo_changed)
         ctrl.addWidget(self.plot_combo, 1)
 
         self.crop_to_interval_chk = QCheckBox("Crop to descriptor interval")
         self.crop_to_interval_chk.setToolTip(
-            "If checked, plots are zoomed to the user-edited descriptor "
-            "thresholds (Tab 1) instead of the full data range."
+            "If checked, plots with the activity descriptor on the x axis "
+            "(volcano, iso-contours) are zoomed to the descriptor thresholds "
+            "set in Tab 1 instead of the full data range."
         )
         self.crop_to_interval_chk.toggled.connect(lambda _: self._refresh_plot())
         ctrl.addWidget(self.crop_to_interval_chk)
@@ -839,6 +876,11 @@ class ASCICatMainWindow(QMainWindow):
         self.label_topn_spin.setRange(0, 50)
         self.label_topn_spin.setValue(5)
         self.label_topn_spin.setFixedWidth(60)
+        self.label_topn_spin.setToolTip(
+            "Name the N best-ranked catalysts on the score space, volcano, "
+            "ternary, iso-contour and Pareto plots (0 = no labels). Disabled "
+            "on plots that already name candidates on an axis."
+        )
         self.label_topn_spin.valueChanged.connect(lambda _: self._refresh_plot())
         ctrl.addWidget(self.label_topn_spin)
 
@@ -863,9 +905,11 @@ class ASCICatMainWindow(QMainWindow):
         export_all_btn = QPushButton("Export all")
         export_all_btn.setProperty("secondary", True)
         export_all_btn.setToolTip(
-            "Render and save every plot type in the dropdown to a folder you pick."
+            "Save every plot in the Plot dropdown, with the current crop and "
+            "Top-N label settings, as PNG (300 dpi) and PDF into a folder you "
+            "pick. The sensitivity plot is included once a bootstrap has run."
         )
-        export_all_btn.clicked.connect(self._on_export_all_panels)
+        export_all_btn.clicked.connect(self._on_export_all_plots)
         ctrl.addWidget(export_all_btn)
         layout.addLayout(ctrl)
 
@@ -915,15 +959,13 @@ class ASCICatMainWindow(QMainWindow):
         # canonical interactive path; see _attach_click_picker.
         self._mpl_cursor = None
         self._pick_cid: int | None = None
-
-        # Compatibility shim for code paths that still iterate viz_panels.
-        self.viz_panels = {}
         return tab
 
     def _on_plot_combo_changed(self, text: str) -> None:
         """Switch the active plot when the user picks from the dropdown."""
         if not text:
             return
+        self.label_topn_spin.setEnabled(text in _LABELLED_PLOTS)
         self._refresh_plot()
 
     # ------------------------------------------------------------------
@@ -1033,9 +1075,12 @@ class ASCICatMainWindow(QMainWindow):
         a_save.setShortcut("Ctrl+S")
         a_save.triggered.connect(self._on_export_full_ranking)
         file_menu.addAction(a_save)
-        a_export_panels = QAction("Export every figure panel…", self)
-        a_export_panels.triggered.connect(self._on_export_all_panels)
-        file_menu.addAction(a_export_panels)
+        a_export_plots = QAction("Export all plots (PNG + PDF)…", self)
+        a_export_plots.triggered.connect(self._on_export_all_plots)
+        file_menu.addAction(a_export_plots)
+        a_export_pub = QAction("Export publication figure panels a-d…", self)
+        a_export_pub.triggered.connect(self._on_export_publication_figures)
+        file_menu.addAction(a_export_pub)
         file_menu.addSeparator()
         a_quit = QAction("Quit", self)
         a_quit.setShortcut("Ctrl+Q")
@@ -1259,20 +1304,21 @@ class ASCICatMainWindow(QMainWindow):
         self._on_reaction_changed(0)
 
     def _on_reaction_changed(self, index: int) -> None:
-        if self.cfg_yaml_path is not None:
-            return  # YAML overrides built-in
         data = self.reaction_combo.itemData(index)
-        if data is None:
+        if data is None or data == _CUSTOM_CFG_DATA:
             return
+        if self.cfg_yaml_path is not None:
+            # A built-in was picked while a custom YAML was active: the
+            # built-in replaces it (the combo always shows what is in use).
+            self._forget_custom_yaml()
+        self._last_builtin_index = index
         reaction, pathway = data
         try:
             self.cfg = get_default_config(reaction, pathway)
         except KeyError as exc:
             QMessageBox.critical(self, "Reaction not found", str(exc))
             self.cfg = None
-        if hasattr(self, "descriptor_param_defaults"):
-            self.descriptor_param_defaults.clear()
-        self._refresh_config_summary()
+        self._on_config_loaded()
 
     def _on_load_yaml(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -1289,20 +1335,65 @@ class ASCICatMainWindow(QMainWindow):
         self.cfg_yaml_path = Path(path)
         self.yaml_label.setText(self.cfg_yaml_path.name)
         self.yaml_label.setStyleSheet("color: #b85c00; font-weight: 600;")
-        # Fresh config: forget previous literature-default snapshot so the
-        # new YAML's params become the new "reset target".
-        if hasattr(self, "descriptor_param_defaults"):
-            self.descriptor_param_defaults.clear()
-        self._refresh_config_summary()
+        self._show_custom_in_combo()
+        self._on_config_loaded()
         self.statusBar().showMessage(f"Loaded YAML config: {self.cfg_yaml_path.name}", 4000)
 
     def _on_clear_yaml(self) -> None:
+        self._forget_custom_yaml()
+        idx = min(self._last_builtin_index, self.reaction_combo.count() - 1)
+        self.reaction_combo.blockSignals(True)
+        self.reaction_combo.setCurrentIndex(idx)
+        self.reaction_combo.blockSignals(False)
+        self._on_reaction_changed(idx)
+
+    def _forget_custom_yaml(self) -> None:
+        """Drop the custom-YAML state and its entry in the reaction combo."""
         self.cfg_yaml_path = None
         self.yaml_label.setText("(none)")
         self.yaml_label.setStyleSheet("color: #5B6770; font-style: italic;")
+        self.reaction_combo.blockSignals(True)
+        for i in reversed(range(self.reaction_combo.count())):
+            if self.reaction_combo.itemData(i) == _CUSTOM_CFG_DATA:
+                self.reaction_combo.removeItem(i)
+        self.reaction_combo.blockSignals(False)
+
+    def _show_custom_in_combo(self) -> None:
+        """Add (or replace) a 'Custom' entry for the loaded YAML and select it."""
+        if self.cfg is None or self.cfg_yaml_path is None:
+            return
+        self.reaction_combo.blockSignals(True)
+        for i in reversed(range(self.reaction_combo.count())):
+            if self.reaction_combo.itemData(i) == _CUSTOM_CFG_DATA:
+                self.reaction_combo.removeItem(i)
+        label = (
+            f"Custom: {self.cfg.name}"
+            + (f" ({self.cfg.pathway})" if self.cfg.pathway else "")
+            + f" from {self.cfg_yaml_path.name}"
+        )
+        # Appended last so the built-in indices never shift.
+        self.reaction_combo.addItem(label, userData=_CUSTOM_CFG_DATA)
+        self.reaction_combo.setCurrentIndex(self.reaction_combo.count() - 1)
+        self.reaction_combo.blockSignals(False)
+
+    def _on_config_loaded(self) -> None:
+        """A new configuration (built-in or YAML) became active.
+
+        Forget the previous literature-default snapshot of the descriptor
+        editor and initialise the weight sliders from the config's
+        ``default_weights``, so the GUI ranks with the same weights as the
+        library and the CLI until the user moves a slider.
+        """
         if hasattr(self, "descriptor_param_defaults"):
             self.descriptor_param_defaults.clear()
-        self._on_reaction_changed(self.reaction_combo.currentIndex())
+        if self.cfg is not None and hasattr(self, "w_a_slider"):
+            w = self.cfg.default_weights
+            self.cfg_weights_btn.setText(
+                f"Config default\n({w[0]:.2f}, {w[1]:.2f}, {w[2]:.2f})"
+            )
+            self._set_slider_weights(w)  # also refreshes the summary
+        else:
+            self._refresh_config_summary()
 
     # ------------------------------------------------------------------
     # Descriptor parameter editor (literature defaults, user-tunable)
@@ -1448,16 +1539,38 @@ class ASCICatMainWindow(QMainWindow):
         self._on_apply_descriptor_params()
 
     def _apply_weight_preset(self, weights: tuple[float, float, float]) -> None:
-        self.w_a_slider.blockSignals(True)
-        self.w_s_slider.blockSignals(True)
-        self.w_c_slider.blockSignals(True)
-        self.w_a_slider.setValue(int(round(weights[0] * 100)))
-        self.w_s_slider.setValue(int(round(weights[1] * 100)))
-        self.w_c_slider.setValue(int(round(weights[2] * 100)))
-        self.w_a_slider.blockSignals(False)
-        self.w_s_slider.blockSignals(False)
-        self.w_c_slider.blockSignals(False)
+        self._set_slider_weights(weights)
+
+    def _reset_weights_to_config(self) -> None:
+        if self.cfg is not None:
+            self._set_slider_weights(self.cfg.default_weights)
+
+    def _set_slider_weights(self, weights: tuple[float, float, float]) -> None:
+        """Move the three sliders to ``weights`` and remember the exact values."""
+        w = np.clip(np.asarray(weights, dtype=float), 0.0, None)
+        total = float(w.sum())
+        w = np.full(3, 1.0 / 3.0) if total <= 0 else w / total
+        ticks = tuple(int(round(x * 100)) for x in w)
+        sliders = (self.w_a_slider, self.w_s_slider, self.w_c_slider)
+        for slider, tick in zip(sliders, ticks, strict=True):
+            slider.blockSignals(True)
+            slider.setValue(tick)
+            slider.blockSignals(False)
+        self._exact_weights = (float(w[0]), float(w[1]), float(w[2]))
+        self._exact_weight_ticks = ticks
         self._sync_weights_from_sliders()
+
+    def _slider_ticks(self) -> tuple[int, int, int]:
+        return (
+            self.w_a_slider.value(), self.w_s_slider.value(), self.w_c_slider.value()
+        )
+
+    def _raw_slider_weights(self) -> tuple[float, float, float]:
+        """Weights as shown on the sliders (exact if set from config/preset)."""
+        ticks = self._slider_ticks()
+        if self._exact_weights is not None and ticks == self._exact_weight_ticks:
+            return self._exact_weights
+        return (ticks[0] / 100.0, ticks[1] / 100.0, ticks[2] / 100.0)
 
     def _sync_weights_from_sliders(self) -> None:
         # Guarded - sliders may emit valueChanged during construction, before
@@ -1466,9 +1579,7 @@ class ASCICatMainWindow(QMainWindow):
                     "w_s_label", "w_c_label", "weight_sum_label"):
             if not hasattr(self, attr):
                 return
-        w_a = self.w_a_slider.value() / 100.0
-        w_s = self.w_s_slider.value() / 100.0
-        w_c = self.w_c_slider.value() / 100.0
+        w_a, w_s, w_c = self._raw_slider_weights()
         self.w_a_label.setText(f"{w_a:.2f}")
         self.w_s_label.setText(f"{w_s:.2f}")
         self.w_c_label.setText(f"{w_c:.2f}")
@@ -1483,15 +1594,35 @@ class ASCICatMainWindow(QMainWindow):
             self.weight_sum_label.setStyleSheet("color: #B85C00; font-weight: bold;")
         if hasattr(self, "config_summary"):
             self._refresh_config_summary()
+        if (self.ranked is not None and self.ranked_weights is not None
+                and not np.allclose(self._current_weights(), self.ranked_weights)):
+            self.statusBar().showMessage(
+                "Weights changed - click Run calculation to update the results "
+                "and plots.", 5000
+            )
 
     def _current_weights(self) -> tuple[float, float, float]:
-        w_a = self.w_a_slider.value() / 100.0
-        w_s = self.w_s_slider.value() / 100.0
-        w_c = self.w_c_slider.value() / 100.0
+        """The one weight set used by every computation (renormalised)."""
+        w_a, w_s, w_c = self._raw_slider_weights()
         total = w_a + w_s + w_c
         if total <= 0:
             return (1 / 3, 1 / 3, 1 / 3)
         return (w_a / total, w_s / total, w_c / total)
+
+    def _weighted_cfg(
+        self, weights: tuple[float, float, float] | None = None
+    ) -> ReactionConfig | None:
+        """``self.cfg`` with ``default_weights`` replaced by ``weights``
+        (the current slider weights when omitted).
+
+        Every library object built by the GUI (calculator, sensitivity
+        analyzer, visualizer) gets this config, so code paths that fall
+        back on ``config.default_weights`` use the slider weights too.
+        """
+        if self.cfg is None:
+            return None
+        w = self._current_weights() if weights is None else weights
+        return self.cfg.with_weights(*w)
 
     def _refresh_config_summary(self) -> None:
         # Repopulate the descriptor-parameter group whenever the config changes.
@@ -1507,14 +1638,20 @@ class ASCICatMainWindow(QMainWindow):
         weights = self._current_weights()
         lines = [
             f"<b>Reaction:</b> {self.cfg.name}"
-            + (f" ({self.cfg.pathway})" if self.cfg.pathway else ""),
+            + (f" ({self.cfg.pathway})" if self.cfg.pathway else "")
+            + (f" - custom YAML {self.cfg_yaml_path.name}"
+               if self.cfg_yaml_path is not None else " - built-in"),
             f"<b>U_eq:</b> {self.cfg.equilibrium_potential:+.3f} V vs RHE",
         ]
         if self.cfg.operating_conditions:
             cond = ", ".join(f"{k}={v}" for k, v in self.cfg.operating_conditions.items())
             lines.append(f"<b>Operating conditions:</b> {cond}")
+        source = (
+            "config default" if np.allclose(weights, self.cfg.default_weights)
+            else "set on the sliders"
+        )
         lines.append(
-            f"<b>Effective weights (renormalised):</b> "
+            f"<b>Effective weights (renormalised, {source}):</b> "
             f"w_A={weights[0]:.3f}, w_S={weights[1]:.3f}, w_C={weights[2]:.3f}"
         )
         for pname in ("activity", "stability", "cost"):
@@ -1663,7 +1800,7 @@ class ASCICatMainWindow(QMainWindow):
         self.status_progress.setValue(0)
         self.status_progress.setVisible(True)
 
-        self.calc_worker = CalculationWorker(self.cfg, self.df, weights)
+        self.calc_worker = CalculationWorker(self._weighted_cfg(weights), self.df, weights)
         self.calc_worker.progress.connect(self._on_calc_progress)
         self.calc_worker.finished.connect(self._on_calc_finished)
         self.calc_worker.error.connect(self._on_calc_error)
@@ -1685,6 +1822,9 @@ class ASCICatMainWindow(QMainWindow):
         except Exception:  # noqa: BLE001
             pass
         self.ranked = ranked
+        self.ranked_weights = ranked.attrs.get(
+            "ascicat_weights", self._current_weights()
+        )
         self.calc_status.setText("Complete.")
         self.calc_status.setStyleSheet("color: #2ca02c; font-weight: 600;")
         self.run_button.setEnabled(True)
@@ -1722,11 +1862,13 @@ class ASCICatMainWindow(QMainWindow):
         top_label = self._row_label(self.ranked.iloc[0])
         n_pareto = int(self.ranked["pareto_optimal"].sum()) if "pareto_optimal" in self.ranked.columns else 0
         pareto_str = f" &nbsp;|&nbsp; <b>Pareto-optimal:</b> {n_pareto}" if n_pareto else ""
+        w = self.ranked_weights or self._current_weights()
         html = (
             f"<b>Total candidates:</b> {n_total:,} &nbsp;|&nbsp; "
             f"<b>Ranked (finite ASCI):</b> {n_finite:,}{pareto_str}<br>"
             f"<b>Top hit:</b> {top_label} &nbsp; "
-            f"ASCI={finite.max():.4f}<br>"
+            f"ASCI={finite.max():.4f} &nbsp;|&nbsp; <b>weights</b> "
+            f"(w_A, w_S, w_C) = ({w[0]:.3f}, {w[1]:.3f}, {w[2]:.3f})<br>"
             f"<b>ASCI mean ± std:</b> {finite.mean():.4f} ± {finite.std():.4f} &nbsp; "
             f"<b>median:</b> {finite.median():.4f} &nbsp; "
             f"<b>min:</b> {finite.min():.4f}"
@@ -1809,42 +1951,24 @@ class ASCICatMainWindow(QMainWindow):
     # ==================================================================
 
     def _refresh_plot(self) -> None:
-        """Render the legacy single-canvas plot (used by save/export).
-
-        The visible UI uses :meth:`_refresh_gallery` instead.
-        """
+        """Render the plot selected in the dropdown into the visible canvas."""
         self._render_choice_into_canvas(
             self.plot_combo.currentText(), self.canvas
         )
 
-    def _refresh_gallery(self) -> None:
-        """Render every plot type into its panel canvas in the gallery."""
-        if self.ranked is None or self.cfg is None:
-            self.statusBar().showMessage(
-                "Load a dataset and run Calculate before rendering plots.", 5000
-            )
-            return
-        n = len(self.viz_panels)
-        self.viz_progress.setVisible(True)
-        self.viz_progress.setRange(0, n)
-        for i, plot_name in enumerate(self.viz_panels):
-            self.statusBar().showMessage(
-                f"Rendering panel {i + 1}/{n}: {plot_name}"
-            )
-            QApplication.processEvents()
-            canvas = self.viz_panels[plot_name]["canvas"]
-            self._render_choice_into_canvas(plot_name, canvas)
-            self.viz_panels[plot_name]["rendered"] = True
-            self.viz_progress.setValue(i + 1)
-            QApplication.processEvents()
-        self.viz_progress.setVisible(False)
-        self.statusBar().showMessage(
-            f"Rendered {n} visualization panels.", 4000
-        )
+    def _render_choice_into_canvas(
+        self, choice: str, canvas: MplCanvas, *, interactive: bool = True
+    ) -> bool:
+        """Render plot ``choice`` into ``canvas``.
 
-    def _render_choice_into_canvas(self, choice: str, canvas: MplCanvas) -> None:
-        """Render plot ``choice`` into ``canvas`` (replaces self.canvas dispatch)."""
+        ``interactive`` attaches the click / hover inspector (visible canvas
+        only; off for "Export all"). Descriptor-interval crop and Top-N
+        labels are applied in both cases so exported files match the screen.
+        Returns False if the plot method raised.
+        """
         canvas.fig.clear()
+        self._label_targets = []
+        self._crop_targets = []
 
         if self.ranked is None or self.cfg is None:
             ax = canvas.fig.add_subplot(111)
@@ -1854,78 +1978,26 @@ class ASCICatMainWindow(QMainWindow):
             )
             ax.set_axis_off()
             canvas.draw()
-            return
+            return True
 
         # Temporarily redirect self.canvas so all _plot_* helpers
         # (which write into self.canvas.fig) target our requested canvas.
         saved_canvas = self.canvas
         self.canvas = canvas
+        ok = True
         try:
-            if (choice.startswith("Activity-Stability-Cost score space")
-                    or choice.startswith("Panel A")):
-                self._plot_panel_a()
-            elif (choice.startswith("Sabatier volcano")
-                    or choice.startswith("Panel B")):
-                self._plot_panel_b()
-            elif (choice.startswith("ASCI iso-contours")
-                    or choice.startswith("Panel C")):
-                self._plot_panel_c()
-            elif (choice.startswith("Top-N catalysts")
-                    or choice.startswith("Panel D")):
-                self._plot_panel_d()
-            elif (choice.startswith("Pillar score distributions")
-                    or choice == "Score distributions"):
-                self._plot_score_distributions()
-            elif choice.startswith("Activity-Stability-Cost ternary"):
-                self._plot_ternary()
-            elif choice == "Trade-off - Activity vs Stability":
-                self._plot_tradeoff(
-                    "S_activity", "S_stability",
-                    "Activity score (S_A)", "Stability score (S_S)",
-                    "Activity vs Stability",
-                )
-            elif choice == "Trade-off - Activity vs Cost":
-                self._plot_tradeoff(
-                    "S_activity", "S_cost",
-                    "Activity score (S_A)", "Cost score (S_C)",
-                    "Activity vs Cost",
-                )
-            elif choice == "Trade-off - Stability vs Cost":
-                self._plot_tradeoff(
-                    "S_stability", "S_cost",
-                    "Stability score (S_S)", "Cost score (S_C)",
-                    "Stability vs Cost",
-                )
-            elif choice == "Cost-vs-activity (log10 $/kg vs activity)":
-                self._plot_log_cost_vs_activity()
-            elif choice == "HHI vs activity (supply-risk view)":
-                self._plot_hhi_vs_activity()
-            elif choice == "Ternary diagram (S_A, S_S, S_C)":
-                self._plot_ternary()
-            elif choice == "Cumulative ASCI distribution":
-                self._plot_cumulative_asci()
-            elif choice == "Periodic-table heatmap (mean ASCI per element)":
-                self._plot_periodic_table()
-            elif choice == "Scaling-relation explorer (descriptor X vs Y)":
-                self._plot_scaling_relation()
-            elif choice == "Pourbaix window (ΔG_pbx vs S_activity)":
-                self._plot_pourbaix_window()
-            elif choice == "Weight-scenario rank-shift matrix":
-                self._plot_weight_scenario_matrix()
-            elif choice == "Pareto-optimal front (3D non-dominated)":
-                self._plot_pareto_front()
-            elif choice == "Correlation heatmap (descriptors / pillars / ASCI)":
-                self._plot_correlation_heatmap()
-            elif choice == "Per-element headline ASCI":
-                self._plot_per_element()
-            elif choice == "Sensitivity rank-confidence bands":
-                self._plot_sensitivity_bands()
-            else:  # pragma: no cover
+            method = _PLOT_METHODS.get(choice)
+            if method is None:
                 ax = self.canvas.fig.add_subplot(111)
                 ax.text(0.5, 0.5, f"{choice}\nnot implemented",
                         ha="center", va="center")
                 ax.set_axis_off()
+            else:
+                getattr(self, method)()
         except Exception:  # noqa: BLE001
+            ok = False
+            self._label_targets = []
+            self._crop_targets = []
             self.canvas.fig.clear()
             ax = self.canvas.fig.add_subplot(111)
             ax.text(
@@ -1934,17 +2006,15 @@ class ASCICatMainWindow(QMainWindow):
                 ha="center", va="center", fontsize=8, color="#c44536",
             )
             ax.set_axis_off()
-        # Post-render: descriptor-interval crop + Top-N labels + click
-        # picker + hover. Only applied to the "live" canvas, not export.
-        if canvas is getattr(self, "_active_user_canvas", canvas):
-            try:
-                self._apply_threshold_crop(canvas)
-            except Exception:  # noqa: BLE001
-                pass
-            try:
-                self._draw_top_n_labels(canvas)
-            except Exception:  # noqa: BLE001
-                pass
+        try:
+            self._apply_threshold_crop(canvas)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            self._draw_top_n_labels(canvas)
+        except Exception:  # noqa: BLE001
+            pass
+        if interactive:
             self._attach_click_picker(canvas)
             self._attach_mplcursors(canvas)
         try:
@@ -1952,22 +2022,30 @@ class ASCICatMainWindow(QMainWindow):
         except Exception:  # noqa: BLE001
             pass
         self.canvas.draw()
-        # Restore the legacy single-canvas attribute.
         self.canvas = saved_canvas
+        return ok
+
+    def _register_label_points(self, ax, frame: pd.DataFrame, x, y, z=None) -> None:
+        """Declare where each candidate of ``frame`` sits on ``ax``.
+
+        ``x``, ``y`` (and ``z`` for 3D axes) are aligned with the rows of
+        ``frame``, which must carry ``ASCI_score``. ``_draw_top_n_labels``
+        names the best-ranked of them. Plot methods call this explicitly,
+        because their axis labels are typeset (e.g. ΔE_ads) and cannot be
+        matched back to dataframe columns.
+        """
+        coords = [np.asarray(v, dtype=float) for v in (x, y) + ((z,) if z is not None else ())]
+        self._label_targets.append((ax, frame.reset_index(drop=True), coords))
 
     def _apply_threshold_crop(self, canvas: MplCanvas) -> None:
-        """If the user toggled 'Crop to descriptor interval', set axis
-        limits to the active descriptor thresholds rather than the
-        full data range.
+        """If 'Crop to descriptor interval' is ticked, set the x limits of
+        plots that registered a descriptor axis (volcano, iso-contours) to
+        that descriptor's active interval from the (edited) config.
         """
         if not getattr(self, "crop_to_interval_chk", None):
             return
-        if not self.crop_to_interval_chk.isChecked():
+        if not self.crop_to_interval_chk.isChecked() or self.cfg is None:
             return
-        if self.cfg is None:
-            return
-
-        # Build a {column_name: (xmin, xmax)} map from the cfg's params.
         windows: dict[str, tuple[float, float]] = {}
         for pillar in self.cfg.pillars.values():
             for d in pillar.descriptors:
@@ -1978,62 +2056,62 @@ class ASCICatMainWindow(QMainWindow):
                 if xmin is not None and xmax is not None:
                     windows[d.name] = (float(xmin), float(xmax))
                 elif xstar is not None and sigma is not None:
-                    half = max(3.0 * float(sigma), float(sigma))
-                    windows[d.name] = (
-                        float(xstar) - half,
-                        float(xstar) + half,
-                    )
-
-        # Apply to every axes whose x- or y-label matches a descriptor.
-        for ax in canvas.fig.axes:
-            for axis_attr, set_lim in (
-                ("xaxis", ax.set_xlim),
-                ("yaxis", ax.set_ylim),
-            ):
-                label = getattr(ax, axis_attr).get_label_text()
-                for col_name, (lo, hi) in windows.items():
-                    if col_name in label:
-                        set_lim(lo, hi)
-                        break
+                    half = 3.0 * abs(float(sigma))
+                    windows[d.name] = (float(xstar) - half, float(xstar) + half)
+        for ax, descriptor_name in self._crop_targets:
+            if ax.figure is canvas.fig and descriptor_name in windows:
+                ax.set_xlim(*windows[descriptor_name])
 
     def _draw_top_n_labels(self, canvas: MplCanvas) -> None:
-        """Annotate the top-N catalysts on every 2D scatter plot."""
-        n = getattr(self, "label_topn_spin", None)
-        n = n.value() if n is not None else 0
+        """Name the N best-ranked catalysts on every axes that registered
+        label points (see ``_register_label_points``)."""
+        spin = getattr(self, "label_topn_spin", None)
+        n = spin.value() if spin is not None else 0
         if n <= 0 or self.ranked is None:
             return
-        top = self.ranked.nlargest(n, "ASCI_score")
-        for ax in canvas.fig.axes:
-            # Skip 3D and image-based axes.
-            if ax.name == "3d" or ax.images:
+        # The best candidates usually sit close together, so labels are
+        # fanned out around their points (leader lines back to the point)
+        # on alternating radii instead of stacked next to them.
+        def _fan_offset(k: int, count: int) -> tuple[float, float, str, str]:
+            angle = np.deg2rad(90.0 + k * 360.0 / max(count, 4))
+            radius = 30.0 if k % 2 == 0 else 46.0
+            dx, dy = radius * np.cos(angle), radius * np.sin(angle)
+            ha = "center" if abs(dx) < 8 else ("left" if dx > 0 else "right")
+            va = "center" if abs(dy) < 8 else ("bottom" if dy > 0 else "top")
+            return dx, dy, ha, va
+
+        for ax, frame, coords in self._label_targets:
+            if ax.figure is not canvas.fig:
                 continue
-            xlabel = ax.xaxis.get_label_text()
-            ylabel = ax.yaxis.get_label_text()
-            if not xlabel or not ylabel:
-                continue
-            # Match label text to a column in `top` (descriptor or pillar).
-            x_col = next(
-                (c for c in top.columns if c in xlabel and c != ""),
-                None,
-            )
-            y_col = next(
-                (c for c in top.columns if c in ylabel and c != ""),
-                None,
-            )
-            if x_col is None or y_col is None:
-                continue
-            for _, row in top.iterrows():
-                xv = row[x_col]
-                yv = row[y_col]
-                if pd.isna(xv) or pd.isna(yv):
+            finite = np.all(np.isfinite(np.vstack(coords)), axis=0)
+            score = frame["ASCI_score"].to_numpy(dtype=float)
+            order = [i for i in np.argsort(-np.nan_to_num(score, nan=-np.inf), kind="stable")
+                     if finite[i] and np.isfinite(score[i])][:n]
+            for k, i in enumerate(order):
+                label = self._row_label(frame.iloc[i])
+                if len(coords) == 3:
+                    # 3D: lift each label to its own height above the point,
+                    # with a leader line, so stacked labels stay readable
+                    # and still follow the axes when the view is rotated.
+                    x, y, z = coords[0][i], coords[1][i], coords[2][i]
+                    z_txt = z + 0.08 * (k + 1)
+                    ax.plot([x, x], [y, y], [z, z_txt], color="#7F8C8D", linewidth=0.5)
+                    ax.text(x, y, z_txt, label, fontsize=7, color="#2C3338", zorder=20,
+                            bbox=dict(boxstyle="round,pad=0.15", facecolor="#ffffff",
+                                      edgecolor="#BFC4C9", linewidth=0.5, alpha=0.85))
                     continue
+                dx, dy, ha, va = _fan_offset(k, len(order))
                 ax.annotate(
-                    self._row_label(row),
-                    xy=(xv, yv),
-                    xytext=(5, 5),
+                    label,
+                    xy=(coords[0][i], coords[1][i]),
+                    xytext=(dx, dy),
                     textcoords="offset points",
+                    ha=ha,
+                    va=va,
                     fontsize=7,
                     color="#2C3338",
+                    zorder=20,
+                    arrowprops=dict(arrowstyle="-", color="#7F8C8D", linewidth=0.5),
                     bbox=dict(
                         boxstyle="round,pad=0.18",
                         facecolor="#ffffff",
@@ -2281,16 +2359,22 @@ class ASCICatMainWindow(QMainWindow):
         except Exception:  # noqa: BLE001
             self._mpl_cursor = None
 
-    # ----- Panels A-D and combined come from ResultsVisualizer ---------
+    # ----- Panels A-D come from ResultsVisualizer ------------------------
 
     def _viz(self) -> ResultsVisualizer:
-        return ResultsVisualizer(self.ranked, self.cfg)
+        # The visualizer's iso-contour grid evaluates ASCI with
+        # config.default_weights; give it the weights the ranking used so
+        # the contours and the plotted scores agree.
+        return ResultsVisualizer(self.ranked, self._weighted_cfg(self.ranked_weights))
 
     def _plot_panel_a(self) -> None:
         viz = self._viz()
         ax = self.canvas.fig.add_subplot(111, projection="3d")
         viz._draw_3d_panel(ax, label="")
         ax.legend(loc="upper left", fontsize=9, framealpha=0.85)
+        self._register_label_points(
+            ax, viz.df, viz.df["S_activity"], viz.df["S_stability"], viz.df["S_cost"]
+        )
 
     def _plot_panel_b(self) -> None:
         viz = self._viz()
@@ -2306,6 +2390,13 @@ class ASCICatMainWindow(QMainWindow):
             cbar.set_label("ASCI score", fontsize=9)
             cbar.set_ticks([0.0, 0.25, 0.5, 0.75, 1.0])
             ax.legend(loc="lower right", fontsize=8, framealpha=0.9)
+            # Same coordinates as the visualizer: x = descriptor, y = position
+            # in its ASCI-sorted frame.
+            d = viz._activity_descriptor
+            self._register_label_points(
+                ax, viz.df, viz.df[d.name], np.arange(1, len(viz.df) + 1)
+            )
+            self._crop_targets.append((ax, d.name))
 
     def _plot_panel_c(self) -> None:
         viz = self._viz()
@@ -2321,32 +2412,18 @@ class ASCICatMainWindow(QMainWindow):
             cbar.set_label("ASCI score", fontsize=9)
             cbar.set_ticks([0.0, 0.25, 0.5, 0.75, 1.0])
             ax.legend(loc="upper right", fontsize=8, framealpha=0.9)
+            d_act, d_cost = viz._activity_descriptor, viz._cost_descriptor
+            cost = viz.df[d_cost.name].to_numpy(dtype=float)
+            log_cost = np.log10(np.where(cost > 0, cost, np.nan))
+            self._register_label_points(ax, viz.df, viz.df[d_act.name], log_cost)
+            self._crop_targets.append((ax, d_act.name))
 
     def _plot_panel_d(self) -> None:
         viz = self._viz()
         ax = self.canvas.fig.add_subplot(111)
         viz._draw_top_panel(ax, label="")
 
-    def _plot_combined(self) -> None:
-        import matplotlib.pyplot as plt
-
-        fig = self._viz().plot_combined()
-        if fig is None:
-            return
-        old_fig = self.canvas.fig
-        new_fig = fig
-        new_fig.set_canvas(self.canvas)
-        new_fig.set_dpi(old_fig.get_dpi())
-        w_px, h_px = self.canvas.get_width_height()
-        new_fig.set_size_inches(w_px / new_fig.dpi, h_px / new_fig.dpi)
-        self.canvas.figure = new_fig
-        self.canvas.fig = new_fig
-        try:
-            plt.close(old_fig)
-        except Exception:  # noqa: BLE001
-            pass
-
-    # ----- Trade-offs and distributions --------------------------------
+    # ----- Score distributions -----------------------------------------
 
     def _plot_score_distributions(self) -> None:
         ax = self.canvas.fig.add_subplot(111)
@@ -2367,137 +2444,6 @@ class ASCICatMainWindow(QMainWindow):
         ax.legend(loc="upper right")
         ax.grid(True, alpha=0.3, axis="y")
         ax.set_xlim(0, 1)
-
-    def _plot_tradeoff(
-        self, x_col: str, y_col: str, x_label: str, y_label: str, title: str
-    ) -> None:
-        ax = self.canvas.fig.add_subplot(111)
-        df = self.ranked.dropna(subset=[x_col, y_col, "ASCI_score"])
-        if df.empty:
-            ax.text(0.5, 0.5, "(no finite values to plot)",
-                    ha="center", va="center")
-            ax.set_axis_off()
-            return
-        sc = ax.scatter(
-            df[x_col], df[y_col], c=df["ASCI_score"], cmap="plasma",
-            s=46, alpha=0.75, edgecolors="black", linewidth=0.3,
-            vmin=0, vmax=1,
-        )
-        top = df.nlargest(min(10, len(df)), "ASCI_score")
-        ax.scatter(
-            top[x_col], top[y_col], s=140, facecolors="none",
-            edgecolors=PILLAR_COLORS["highlight"], linewidth=1.6,
-            label="Top 10",
-        )
-        for _, row in top.head(5).iterrows():
-            ax.annotate(
-                self._row_label(row), (row[x_col], row[y_col]),
-                xytext=(5, 5), textcoords="offset points", fontsize=8,
-                bbox=dict(boxstyle="round,pad=0.2", facecolor="white", alpha=0.7),
-            )
-        ax.set_xlabel(x_label, fontweight="bold")
-        ax.set_ylabel(y_label, fontweight="bold")
-        ax.set_title(title, fontweight="bold")
-        ax.set_xlim(0, 1)
-        ax.set_ylim(0, 1)
-        ax.grid(True, alpha=0.3)
-        ax.legend(loc="lower right")
-        cb = self.canvas.fig.colorbar(sc, ax=ax, shrink=0.85)
-        cb.set_label("ASCI score")
-
-    # ----- Cost-vs-activity (log scale on x) ----------------------------
-
-    def _plot_log_cost_vs_activity(self) -> None:
-        ax = self.canvas.fig.add_subplot(111)
-        cost_col = self._find_cost_column()
-        if cost_col is None:
-            ax.text(0.5, 0.5,
-                    "no cost column found in dataframe\n"
-                    "(looked for: cost_USD_per_kg, Cost, $/kg)",
-                    ha="center", va="center", color="#7F8C8D")
-            ax.set_axis_off()
-            return
-        df = self.ranked.dropna(subset=[cost_col, "S_activity", "ASCI_score"])
-        if df.empty:
-            ax.text(0.5, 0.5, "(no finite cost / activity)",
-                    ha="center", va="center")
-            ax.set_axis_off()
-            return
-        x = np.log10(np.clip(df[cost_col].astype(float).values, 1e-6, None))
-        sc = ax.scatter(
-            x, df["S_activity"], c=df["ASCI_score"], cmap="viridis",
-            s=44, alpha=0.8, edgecolors="black", linewidth=0.3,
-            vmin=0, vmax=1,
-        )
-        top = df.nlargest(min(10, len(df)), "ASCI_score")
-        ax.scatter(
-            np.log10(np.clip(top[cost_col].astype(float).values, 1e-6, None)),
-            top["S_activity"],
-            s=140, marker="*", facecolors="none",
-            edgecolors=PILLAR_COLORS["highlight"], linewidth=1.6,
-            label="Top 10",
-        )
-        for _, row in top.head(5).iterrows():
-            ax.annotate(
-                self._row_label(row),
-                (np.log10(max(row[cost_col], 1e-6)), row["S_activity"]),
-                xytext=(5, 5), textcoords="offset points", fontsize=8,
-                bbox=dict(boxstyle="round,pad=0.2", facecolor="white", alpha=0.7),
-            )
-        ax.set_xlabel(f"log10 cost ({cost_col})", fontweight="bold")
-        ax.set_ylabel("Activity score (S_A)", fontweight="bold")
-        ax.set_title("Cost vs activity - the cheap-and-active frontier",
-                     fontweight="bold")
-        ax.set_ylim(0, 1)
-        ax.grid(True, alpha=0.3)
-        ax.legend(loc="lower right")
-        cb = self.canvas.fig.colorbar(sc, ax=ax, shrink=0.85)
-        cb.set_label("ASCI")
-
-    def _find_cost_column(self) -> str | None:
-        for col in ("cost_USD_per_kg", "Cost", "$/kg", "USD_per_kg"):
-            if col in self.ranked.columns:
-                return col
-        return None
-
-    # ----- HHI vs activity ----------------------------------------------
-
-    def _plot_hhi_vs_activity(self) -> None:
-        ax = self.canvas.fig.add_subplot(111)
-        if "HHI" not in self.ranked.columns:
-            ax.text(0.5, 0.5,
-                    "no HHI column in dataframe\n"
-                    "(use `ascicat enrich-prices` to add it)",
-                    ha="center", va="center", color="#7F8C8D")
-            ax.set_axis_off()
-            return
-        df = self.ranked.dropna(subset=["HHI", "S_activity", "ASCI_score"])
-        if df.empty:
-            ax.text(0.5, 0.5, "(no finite HHI / activity)", ha="center", va="center")
-            ax.set_axis_off()
-            return
-        sc = ax.scatter(
-            df["HHI"], df["S_activity"], c=df["ASCI_score"], cmap="viridis",
-            s=44, alpha=0.8, edgecolors="black", linewidth=0.3,
-            vmin=0, vmax=1,
-        )
-        # Reference HHI tiers (US DOJ): <1500 unconcentrated, 1500-2500 moderate, >2500 high
-        ax.axvline(1500, color="#27AE60", linestyle=":", linewidth=1,
-                   label="HHI=1500 (unconcentrated)")
-        ax.axvline(2500, color="#E67E22", linestyle=":", linewidth=1,
-                   label="HHI=2500 (high concentration)")
-        top = df.nlargest(min(10, len(df)), "ASCI_score")
-        ax.scatter(top["HHI"], top["S_activity"], s=130, marker="*",
-                   facecolors="none", edgecolors=PILLAR_COLORS["highlight"],
-                   linewidth=1.6, label="Top 10")
-        ax.set_xlabel("Herfindahl-Hirschman supply index (HHI)", fontweight="bold")
-        ax.set_ylabel("Activity score (S_A)", fontweight="bold")
-        ax.set_title("Activity vs supply concentration", fontweight="bold")
-        ax.set_ylim(0, 1)
-        ax.grid(True, alpha=0.3)
-        ax.legend(loc="lower right", fontsize=8)
-        cb = self.canvas.fig.colorbar(sc, ax=ax, shrink=0.85)
-        cb.set_label("ASCI")
 
     # ----- Ternary diagram ----------------------------------------------
 
@@ -2543,13 +2489,14 @@ class ASCICatMainWindow(QMainWindow):
             ):
                 ax.plot([a[0], b[0]], [a[1], b[1]],
                         color="#BDC3C7", linewidth=0.5, linestyle=":")
-        # Vertex labels
-        ax.text(v0[0] - 0.04, v0[1] - 0.05, "S_activity",
-                fontsize=11, fontweight="bold", ha="right")
-        ax.text(v1[0] + 0.04, v1[1] - 0.05, "S_stability",
-                fontsize=11, fontweight="bold", ha="left")
-        ax.text(v2[0], v2[1] + 0.04, "S_cost",
-                fontsize=11, fontweight="bold", ha="center")
+        # Vertex labels, placed inside explicit axis limits that leave room
+        # for them, so they never collide with the title or get clipped.
+        ax.text(v0[0], v0[1] - 0.06, "Activity $S_A$",
+                fontsize=10, fontweight="bold", ha="center", va="top")
+        ax.text(v1[0], v1[1] - 0.06, "Stability $S_S$",
+                fontsize=10, fontweight="bold", ha="center", va="top")
+        ax.text(v2[0], v2[1] + 0.04, "Cost $S_C$",
+                fontsize=10, fontweight="bold", ha="center", va="bottom")
         sc = ax.scatter(
             xy[:, 0], xy[:, 1], c=df2["ASCI_score"], cmap="viridis",
             s=42, alpha=0.85, edgecolors="black", linewidth=0.3,
@@ -2567,253 +2514,57 @@ class ASCICatMainWindow(QMainWindow):
                 label=f"Top {n_top}",
                 zorder=5,
             )
+        ax.set_xlim(-0.18, 1.18)
+        ax.set_ylim(-0.16, v2[1] + 0.16)
         ax.set_aspect("equal")
         ax.set_axis_off()
-        ax.set_title("Ternary diagram: pillar dominance per candidate",
-                     fontweight="bold")
+        ax.set_title("Ternary projection: relative pillar contributions per candidate",
+                     fontweight="bold", pad=4)
         cb = self.canvas.fig.colorbar(sc, ax=ax, shrink=0.7)
         cb.set_label("ASCI")
         if top_mask.any():
             ax.legend(loc="upper right", fontsize=8, framealpha=0.9)
-
-    # ----- Cumulative ASCI distribution ---------------------------------
-
-    def _plot_cumulative_asci(self) -> None:
-        ax = self.canvas.fig.add_subplot(111)
-        finite = self.ranked["ASCI_score"].dropna().sort_values(ascending=False)
-        if finite.empty:
-            ax.text(0.5, 0.5, "(no finite ASCI)", ha="center", va="center")
-            ax.set_axis_off()
-            return
-        rank_frac = np.arange(1, len(finite) + 1) / len(finite)
-        ax.plot(rank_frac, finite.values,
-                color=PILLAR_COLORS["highlight"], linewidth=2,
-                label=f"n={len(finite)}")
-        ax.fill_between(rank_frac, finite.values, alpha=0.18,
-                        color=PILLAR_COLORS["highlight"])
-        # Reference lines
-        for q in (0.25, 0.5, 0.75):
-            ax.axvline(q, color="#7F8C8D", linestyle=":", linewidth=0.7)
-            ax.text(q, 0.02, f"{int(q * 100)}%", color="#7F8C8D",
-                    fontsize=8, ha="center")
-        ax.set_xlabel("Top fraction of candidates (ranked)", fontweight="bold")
-        ax.set_ylabel("ASCI", fontweight="bold")
-        ax.set_title("Cumulative ASCI distribution - discrimination of the screen",
-                     fontweight="bold")
-        ax.set_xlim(0, 1)
-        ax.set_ylim(0, 1)
-        ax.grid(True, alpha=0.3)
-        ax.legend(loc="upper right")
-
-    # ----- Periodic-table heatmap ---------------------------------------
-
-    def _plot_periodic_table(self) -> None:
-        ax = self.canvas.fig.add_subplot(111)
-        an = ResultsAnalyzer(self.ranked, self.cfg)
-        col = an.detect_element_column()
-        if col is None:
-            ax.text(0.5, 0.5,
-                    "no element-grouping column auto-detected",
-                    ha="center", va="center", color="#7F8C8D")
-            ax.set_axis_off()
-            return
-        try:
-            stats = an.element_statistics(element_column=col)
-        except KeyError as exc:
-            ax.text(0.5, 0.5, str(exc), ha="center", va="center", color="#C0392B")
-            ax.set_axis_off()
-            return
-        # Map element symbol → mean ASCI
-        score_by_symbol: dict[str, float] = {}
-        for symbol in stats.index.astype(str):
-            score_by_symbol[symbol] = float(stats.loc[symbol, "ASCI_mean"])
-        from matplotlib import colormaps  # noqa: PLC0415
-        cmap = colormaps["viridis"]
-
-        for symbol, period, group in _PERIODIC_TABLE_LAYOUT:
-            x = group
-            y = -period  # flip so period 1 is at top
-            score = score_by_symbol.get(symbol)
-            if score is None:
-                facecolor = "#ECEFF1"
-                textcolor = "#7F8C8D"
-            else:
-                facecolor = cmap(np.clip(score, 0, 1))
-                textcolor = "white" if score > 0.45 else "black"
-            ax.add_patch(
-                matplotlib.patches.Rectangle(
-                    (x - 0.45, y - 0.45), 0.9, 0.9,
-                    facecolor=facecolor, edgecolor="black", linewidth=0.4,
-                )
-            )
-            ax.text(x, y, symbol, ha="center", va="center",
-                    fontsize=8, fontweight="bold", color=textcolor)
-        ax.set_xlim(0.2, 18.8)
-        ax.set_ylim(-9.8, -0.2)
-        ax.set_aspect("equal")
-        ax.set_axis_off()
-        ax.set_title(
-            f"Periodic-table heatmap - mean ASCI by '{col}' value",
-            fontweight="bold",
-        )
-        # Build a manual colorbar
-        sm = matplotlib.cm.ScalarMappable(
-            cmap=cmap, norm=matplotlib.colors.Normalize(vmin=0, vmax=1)
-        )
-        cb = self.canvas.fig.colorbar(sm, ax=ax, shrink=0.6, pad=0.02)
-        cb.set_label("Mean ASCI")
-
-    # ----- Scaling-relation explorer -----------------------------------
-
-    def _plot_scaling_relation(self) -> None:
-        """Plot ΔX vs ΔY for the descriptor pair the user picks.
-
-        For now we pick the first two descriptors in the activity pillar by
-        default (the most common scaling relation in catalysis literature is
-        between activity descriptors, e.g. ΔG_O vs ΔG_OH for OER).
-        """
-        ax = self.canvas.fig.add_subplot(111)
-        descriptors: list[Any] = []
-        for pillar in self.cfg.pillars.values():
-            for d in pillar.descriptors:
-                if d.name in self.ranked.columns:
-                    descriptors.append(d)
-        if len(descriptors) < 2:
-            ax.text(0.5, 0.5,
-                    "Need at least two descriptors in the dataframe to plot a "
-                    "scaling relation.\nThe current config has only "
-                    f"{len(descriptors)} descriptor(s).",
-                    ha="center", va="center", color="#7F8C8D")
-            ax.set_axis_off()
-            return
-        d1, d2 = descriptors[0], descriptors[1]
-        df = self.ranked.dropna(subset=[d1.name, d2.name, "ASCI_score"])
-        sc = ax.scatter(
-            df[d1.name], df[d2.name], c=df["ASCI_score"], cmap="viridis",
-            s=44, alpha=0.8, edgecolors="black", linewidth=0.3,
-            vmin=0, vmax=1,
-        )
-        # Linear fit (OLS)
-        if len(df) >= 3:
-            x = df[d1.name].astype(float).to_numpy()
-            y = df[d2.name].astype(float).to_numpy()
-            slope, intercept = np.polyfit(x, y, 1)
-            r2 = 1 - np.sum((y - (slope * x + intercept)) ** 2) / np.sum(
-                (y - y.mean()) ** 2
-            ) if np.var(y) > 0 else 0
-            xx = np.linspace(x.min(), x.max(), 50)
-            ax.plot(xx, slope * xx + intercept, "--", color="#C0392B",
-                    linewidth=1.4,
-                    label=f"BEP-style fit: y = {slope:.2f} x + {intercept:.2f}\nR² = {r2:.3f}")
-            ax.legend(loc="best", fontsize=9)
-        ax.set_xlabel(f"{d1.name} [{d1.units}]", fontweight="bold")
-        ax.set_ylabel(f"{d2.name} [{d2.units}]", fontweight="bold")
-        ax.set_title(
-            f"Scaling relation: {d1.name} vs {d2.name}",
-            fontweight="bold",
-        )
-        ax.grid(True, alpha=0.3)
-        cb = self.canvas.fig.colorbar(sc, ax=ax, shrink=0.85)
-        cb.set_label("ASCI")
-
-    # ----- Pourbaix window ---------------------------------------------
-
-    def _plot_pourbaix_window(self) -> None:
-        ax = self.canvas.fig.add_subplot(111)
-        # Find a Pourbaix descriptor - column starts with "dG_pbx" by convention
-        pbx_col: str | None = None
-        for c in self.ranked.columns:
-            if c.startswith("dG_pbx"):
-                pbx_col = c
-                break
-        if pbx_col is None:
-            ax.text(0.5, 0.5,
-                    "No bulk-Pourbaix decomposition energy column found.\n"
-                    "(Add a 'dG_pbx_at_<U>V_pH<pH>' column from Materials Project.)",
-                    ha="center", va="center", color="#7F8C8D")
-            ax.set_axis_off()
-            return
-        df = self.ranked.dropna(subset=[pbx_col, "S_activity", "ASCI_score"])
-        if df.empty:
-            ax.text(0.5, 0.5, "(no finite Pourbaix / activity values)",
-                    ha="center", va="center")
-            ax.set_axis_off()
-            return
-        sc = ax.scatter(
-            df[pbx_col], df["S_activity"], c=df["ASCI_score"], cmap="viridis",
-            s=44, alpha=0.85, edgecolors="black", linewidth=0.3,
-            vmin=0, vmax=1,
-        )
-        # Stability cutoff at ΔG_pbx = 0 (boundary of operando-stable window)
-        ax.axvline(0.0, color="#27AE60", linewidth=1.2, linestyle="--",
-                   label="ΔG_pbx = 0 eV/atom (operando-stable boundary)")
-        # 0.05 eV soft tolerance (Singh 2017)
-        ax.axvline(0.05, color="#E67E22", linewidth=1.0, linestyle=":",
-                   label="τ = 0.05 eV/atom (soft tolerance)")
-        top = df.nlargest(min(10, len(df)), "ASCI_score")
-        ax.scatter(top[pbx_col], top["S_activity"], s=130, marker="*",
-                   facecolors="none", edgecolors=PILLAR_COLORS["highlight"],
-                   linewidth=1.6, label="Top 10")
-        ax.set_xlabel(f"{pbx_col} [eV/atom]", fontweight="bold")
-        ax.set_ylabel("Activity score (S_A)", fontweight="bold")
-        ax.set_title("Pourbaix window - operando stability vs activity",
-                     fontweight="bold")
-        ax.set_ylim(0, 1)
-        ax.grid(True, alpha=0.3)
-        ax.legend(loc="lower right", fontsize=8)
-        cb = self.canvas.fig.colorbar(sc, ax=ax, shrink=0.85)
-        cb.set_label("ASCI")
+        self._register_label_points(ax, df2, xy[:, 0], xy[:, 1])
 
     # ----- Weight-scenario rank-shift matrix ----------------------------
 
     def _plot_weight_scenario_matrix(self) -> None:
+        """Rank of the current top-15 under the current weights and under
+        each weight preset (same descriptor scores, only weights change)."""
         ax = self.canvas.fig.add_subplot(111)
-        # Re-run the calculator under each preset scenario and capture rank
-        scenarios = list(DEFAULT_WEIGHT_SCENARIOS)
-        rank_columns: dict[str, np.ndarray] = {}
-        try:
-            calc = ASCICalculator(self.cfg)
-        except Exception as exc:  # noqa: BLE001
-            ax.text(0.5, 0.5, f"calculator failed:\n{exc}", ha="center", va="center")
-            ax.set_axis_off()
-            return
-        for label, weights in scenarios:
-            try:
-                ranked = calc.rank(
-                    self.df, weights=weights, include_descriptor_scores=False
-                )
-                rank_columns[label] = pd.to_numeric(
-                    ranked["rank"], errors="coerce"
-                ).to_numpy()
-            except Exception:  # noqa: BLE001
-                rank_columns[label] = np.full(len(self.df), np.nan)
-        # Take the top-15 in the BASELINE (current) weights for plotting
-        base_label = scenarios[0][0]
-        base_rank = rank_columns[base_label]
-        idx = np.argsort(base_rank)[: min(15, len(base_rank))]
-        labels = [
-            self._row_label(self.df.iloc[int(i)]) for i in idx
-        ]
-        matrix = np.vstack(
-            [rank_columns[label][idx] for label, _ in scenarios]
-        )
-        im = ax.imshow(matrix.T, cmap="viridis_r", aspect="auto")
+        current = self.ranked_weights or self._current_weights()
+        scenarios = [("Current", tuple(current))] + list(DEFAULT_WEIGHT_SCENARIOS)
+        calc = ASCICalculator(self._weighted_cfg(current))
+        rank_columns: list[np.ndarray] = []
+        for _label, weights in scenarios:
+            ranked = calc.rank(self.df, weights=weights, include_descriptor_scores=False)
+            rank_columns.append(pd.to_numeric(ranked["rank"], errors="coerce").to_numpy())
+        base_rank = rank_columns[0]
+        finite = np.flatnonzero(np.isfinite(base_rank))
+        idx = finite[np.argsort(base_rank[finite], kind="stable")][:15]
+        labels = [self._row_label(self.df.iloc[int(i)]) for i in idx]
+        matrix = np.vstack([col[idx] for col in rank_columns])  # scenarios x candidates
+        vmax = float(np.nanmax(matrix)) if np.isfinite(matrix).any() else 1.0
+        im = ax.imshow(matrix.T, cmap="viridis_r", aspect="auto", vmin=1, vmax=vmax)
         ax.set_xticks(range(len(scenarios)))
-        ax.set_xticklabels([s[0] for s in scenarios], rotation=20, fontsize=9)
+        ax.set_xticklabels(
+            [f"{lab}\n({w[0]:.2f}, {w[1]:.2f}, {w[2]:.2f})" for lab, w in scenarios],
+            fontsize=8,
+        )
         ax.set_yticks(range(len(labels)))
         ax.set_yticklabels(labels, fontsize=8)
+        mid = 0.5 * (1 + vmax)
         for i in range(matrix.shape[1]):
             for j in range(matrix.shape[0]):
                 v = matrix[j, i]
                 if np.isfinite(v):
                     ax.text(j, i, f"{int(v)}", ha="center", va="center",
-                            fontsize=7, color="white" if v > matrix.size / 4 else "black")
+                            fontsize=7, color="white" if v > mid else "black")
         ax.set_title(
-            "Weight-scenario rank shift\n(rank under each preset; lower is better)",
+            "Rank under each weight set (w_A, w_S, w_C); lower is better",
             fontweight="bold",
         )
-        ax.set_xlabel("Weight scenario", fontweight="bold")
-        ax.set_ylabel("Top-15 candidates (baseline order)", fontweight="bold")
+        ax.set_ylabel("Top-15 candidates at the current weights", fontweight="bold")
         cb = self.canvas.fig.colorbar(im, ax=ax, shrink=0.8)
         cb.set_label("Rank")
 
@@ -2821,26 +2572,31 @@ class ASCICatMainWindow(QMainWindow):
 
     def _plot_pareto_front(self) -> None:
         ax = self.canvas.fig.add_subplot(111, projection="3d")
-        an = ResultsAnalyzer(self.ranked, self.cfg)
+        an = ResultsAnalyzer(self.ranked, self._weighted_cfg(self.ranked_weights))
         finite = self.ranked.dropna(subset=["S_activity", "S_stability", "S_cost"])
+        pareto = an.pareto_optimal()
         ax.scatter(
             finite["S_activity"], finite["S_stability"], finite["S_cost"],
-            c="#BDC3C7", s=18, alpha=0.55, label=f"Dominated ({len(finite) - len(an.pareto_optimal())})",
+            c="#BDC3C7", s=18, alpha=0.55, label=f"Dominated ({len(finite) - len(pareto)})",
         )
-        pareto = an.pareto_optimal()
         ax.scatter(
             pareto["S_activity"], pareto["S_stability"], pareto["S_cost"],
             c=PILLAR_COLORS["highlight"], s=80, marker="o",
             edgecolors="black", linewidths=0.6, label=f"Non-dominated ({len(pareto)})",
         )
-        ax.set_xlabel("S_activity", fontweight="bold")
-        ax.set_ylabel("S_stability", fontweight="bold")
-        ax.set_zlabel("S_cost", fontweight="bold")
-        ax.set_title("Pareto-optimal front (3D non-dominated subset)", fontweight="bold")
+        ax.set_xlabel("Activity $S_A$", fontweight="bold")
+        ax.set_ylabel("Stability $S_S$", fontweight="bold")
+        ax.set_zlabel("Cost $S_C$", fontweight="bold")
+        ax.set_title("Pareto-optimal front (non-dominated in S_A, S_S, S_C)",
+                     fontweight="bold")
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
         ax.set_zlim(0, 1)
+        ax.view_init(elev=20, azim=30)
         ax.legend(loc="upper left")
+        self._register_label_points(
+            ax, pareto, pareto["S_activity"], pareto["S_stability"], pareto["S_cost"]
+        )
 
     # ----- Correlation heatmap ------------------------------------------
 
@@ -2866,44 +2622,6 @@ class ASCICatMainWindow(QMainWindow):
         cb = self.canvas.fig.colorbar(im, ax=ax, shrink=0.8)
         cb.set_label("ρ")
 
-    # ----- Per-element bar chart ---------------------------------------
-
-    def _plot_per_element(self) -> None:
-        ax = self.canvas.fig.add_subplot(111)
-        an = ResultsAnalyzer(self.ranked, self.cfg)
-        col = an.detect_element_column()
-        if col is None:
-            ax.text(0.5, 0.5,
-                    "no element-grouping column auto-detected\n"
-                    "(tried: element, Ametal, metal, symbol, catalyst, name)",
-                    ha="center", va="center", color="#7F8C8D")
-            ax.set_axis_off()
-            return
-        try:
-            stats = an.element_statistics(element_column=col)
-        except KeyError as exc:
-            ax.text(0.5, 0.5, str(exc), ha="center", va="center", color="#C0392B")
-            ax.set_axis_off()
-            return
-        # Show top 15 by mean ASCI
-        top = stats.head(15)
-        x = np.arange(len(top))
-        width = 0.35
-        ax.bar(x - width / 2, top["ASCI_mean"], width=width,
-               color=PILLAR_COLORS["highlight"], label="mean ASCI",
-               edgecolor="black", linewidth=0.4)
-        ax.bar(x + width / 2, top["ASCI_max"], width=width,
-               color="#9B59B6", label="max ASCI",
-               edgecolor="black", linewidth=0.4)
-        ax.set_xticks(x)
-        ax.set_xticklabels(top.index.astype(str), rotation=45, ha="right", fontsize=9)
-        ax.set_ylabel("ASCI", fontweight="bold")
-        ax.set_xlabel(f"Group ({col})", fontweight="bold")
-        ax.set_title("Per-element headline ASCI (mean and max)", fontweight="bold")
-        ax.legend(loc="upper right")
-        ax.set_ylim(0, 1.05)
-        ax.grid(True, alpha=0.3, axis="y")
-
     # ----- Sensitivity rank bands ---------------------------------------
 
     def _plot_sensitivity_bands(self) -> None:
@@ -2914,19 +2632,20 @@ class ASCICatMainWindow(QMainWindow):
                     ha="center", va="center", color="#7F8C8D")
             ax.set_axis_off()
             return
-        boot = self.sensitivity_df.copy()
-        # Sort by median rank for readability; cap at 25 candidates
-        boot = boot.sort_values("rank_median").head(25)
-        labels = []
-        for idx in boot.index:
-            try:
-                labels.append(self._row_label(self.ranked.loc[idx]))
-            except Exception:  # noqa: BLE001
-                labels.append(f"row{idx}")
+        boot = self.sensitivity_df.sort_values("rank_median", kind="stable").head(25)
+        if "candidate" in boot.columns:
+            labels = [str(v) for v in boot["candidate"]]
+        else:
+            labels = []
+            for idx in boot.index:
+                try:
+                    labels.append(self._row_label(self.df.loc[idx]))
+                except Exception:  # noqa: BLE001
+                    labels.append(f"row{idx}")
         y = np.arange(len(boot))
-        med = boot["rank_median"].values
-        lo = boot["rank_p5"].values
-        hi = boot["rank_p95"].values
+        med = boot["rank_median"].to_numpy(dtype=float)
+        lo = boot["rank_p5"].to_numpy(dtype=float)
+        hi = boot["rank_p95"].to_numpy(dtype=float)
         ax.errorbar(
             med, y, xerr=[med - lo, hi - med], fmt="o",
             color=PILLAR_COLORS["highlight"],
@@ -2935,9 +2654,13 @@ class ASCICatMainWindow(QMainWindow):
         ax.set_yticks(y)
         ax.set_yticklabels(labels, fontsize=8)
         ax.invert_yaxis()
-        ax.set_xlabel("Rank (lower is better)", fontweight="bold")
-        ax.set_title("Rank percentile bands (5–95 %) under bootstrap",
-                     fontweight="bold")
+        ax.set_xlabel("Rank (median and 5-95 % interval; lower is better)",
+                      fontweight="bold")
+        title = "Rank bands under the last sensitivity bootstrap"
+        w = self.sensitivity_weights
+        if w is not None:
+            title += f"\nat weights (w_A, w_S, w_C) = ({w[0]:.2f}, {w[1]:.2f}, {w[2]:.2f})"
+        ax.set_title(title, fontweight="bold")
         ax.grid(True, alpha=0.3, axis="x")
 
     # ==================================================================
@@ -3010,8 +2733,9 @@ class ASCICatMainWindow(QMainWindow):
         self.sens_progress.setValue(0)
         self.sens_status.setText(f"Bootstrap (mode={mode}, n={n})…")
         self.sens_status.setStyleSheet("color: #34495E;")
+        # Same weights as the Results tab: the current slider weights.
         self.sens_worker = SensitivityWorker(
-            self.cfg, self.df, mode, n, sigma, seed, top_k=top_k
+            self._weighted_cfg(), self.df, mode, n, sigma, seed, top_k=top_k
         )
         self.sens_worker.progress.connect(self._on_sens_progress)
         self.sens_worker.finished.connect(self._on_sens_finished)
@@ -3023,6 +2747,7 @@ class ASCICatMainWindow(QMainWindow):
         self.sens_status.setText(msg)
 
     def _on_sens_finished(self, df: pd.DataFrame) -> None:
+        self.sensitivity_weights = df.attrs.get("ascicat_weights")
         # The bootstrap output is row-aligned to the input; prepend a candidate
         # label so the table identifies each material, not just its statistics.
         src = self.df if self.df is not None else self.ranked
@@ -3037,11 +2762,19 @@ class ASCICatMainWindow(QMainWindow):
                 df = df.copy()
                 df.insert(0, "candidate", src[label_col].to_numpy())
         self.sensitivity_df = df
-        self.sens_status.setText(
-            f"✓ Bootstrap complete ({len(df)} candidates, "
-            f"{df.shape[1]} columns)"
-        )
+        status = f"✓ Bootstrap complete ({len(df)} candidates, {df.shape[1]} columns)"
+        w = self.sensitivity_weights
+        if w is not None:
+            status += f" at weights (w_A, w_S, w_C) = ({w[0]:.3f}, {w[1]:.3f}, {w[2]:.3f})"
+            if self.ranked_weights is not None and not np.allclose(w, self.ranked_weights):
+                status += (" - the Results tab used other weights; "
+                           "click Run calculation to align them")
+        status += ". Rank bands: Visualization tab, last plot in the list."
+        self.sens_status.setText(status)
+        self.sens_status.setWordWrap(True)
         self.sens_status.setStyleSheet("color: #2C7A4D; font-weight: 600;")
+        if self.plot_combo.currentText() == _PLOT_SENS_BANDS:
+            self._refresh_plot()
         # Populate the sensitivity table
         cols = list(df.columns)
         self.sens_table.setRowCount(min(len(df), 50))
@@ -3194,43 +2927,66 @@ class ASCICatMainWindow(QMainWindow):
             QMessageBox.critical(self, "Save failed", f"{path}\n\n{exc}")
             return
 
-    def _on_save_panel(self, plot_name: str) -> None:
-        """Save a single gallery panel to disk."""
-        if self.ranked is None:
-            self.statusBar().showMessage(
-                "Run Calculate before saving panels.", 4000
-            )
-            return
-        if plot_name not in self.viz_panels:
-            return
-        canvas = self.viz_panels[plot_name]["canvas"]
-        rxn = self.cfg.name if self.cfg else "ascicat"
-        plot_id = plot_name.split(" - ")[0].replace(" ", "_").replace("/", "_")
-        path, _ = QFileDialog.getSaveFileName(
-            self, "Save panel",
-            f"{rxn}_{plot_id}.png",
-            "PNG (*.png);;PDF (*.pdf);;SVG (*.svg);;JPEG (*.jpg)",
-        )
-        if not path:
-            return
-        try:
-            canvas.fig.savefig(path, dpi=600, bbox_inches="tight",
-                               facecolor="white")
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.critical(self, "Save failed", f"{path}\n\n{exc}")
-            return
-        self.statusBar().showMessage(f"Wrote {path}", 4000)
-        self.statusBar().showMessage(f"Wrote {path}", 4000)
+    def _on_export_all_plots(self) -> None:
+        """Save every plot of the Plot dropdown as PNG (300 dpi) and PDF.
 
-    def _on_export_all_panels(self) -> None:
+        Each plot is rendered exactly as the Visualization tab would show it
+        (same weights, crop and Top-N label settings). The sensitivity
+        rank-band plot is skipped until a bootstrap has been run.
+        """
         if self.ranked is None or self.cfg is None:
             QMessageBox.warning(self, "No results", "Run a calculation first.")
             return
-        out_dir = QFileDialog.getExistingDirectory(self, "Export every panel into…")
+        out_dir = QFileDialog.getExistingDirectory(
+            self, "Export every plot in the dropdown into…"
+        )
+        if not out_dir:
+            return
+        out = Path(out_dir)
+        canvas = MplCanvas(None, width=8.5, height=5.8, dpi=100)
+        written: list[Path] = []
+        skipped: list[str] = []
+        failed: list[str] = []
+        try:
+            for i, name in enumerate(_PLOT_TYPES, start=1):
+                if name == _PLOT_SENS_BANDS and self.sensitivity_df is None:
+                    skipped.append(name)
+                    continue
+                if not self._render_choice_into_canvas(name, canvas, interactive=False):
+                    failed.append(name)
+                    continue
+                stem = f"{i:02d}_{_PLOT_FILE_STEMS[name]}"
+                for fmt, dpi in (("png", 300), ("pdf", None)):
+                    path = out / f"{stem}.{fmt}"
+                    canvas.fig.savefig(path, dpi=dpi or "figure", bbox_inches="tight",
+                                       facecolor="white")
+                    written.append(path)
+        except Exception as exc:  # noqa: BLE001
+            QMessageBox.critical(self, "Export failed", f"{out_dir}\n\n{exc}")
+            return
+        finally:
+            canvas.deleteLater()
+        msg = f"Wrote {len(written)} files ({len(written) // 2} plots) into:\n{out_dir}"
+        if skipped:
+            msg += "\n\nSkipped (run a sensitivity bootstrap first):\n  " + "\n  ".join(skipped)
+        if failed:
+            msg += "\n\nCould not render:\n  " + "\n  ".join(failed)
+        QMessageBox.information(self, "Export complete", msg)
+        self.statusBar().showMessage(f"Exported {len(written)} files", 4000)
+
+    def _on_export_publication_figures(self) -> None:
+        """Save the library's publication panels a-d and the combined figure
+        (``ResultsVisualizer.generate_publication_figures``, PNG + PDF)."""
+        if self.ranked is None or self.cfg is None:
+            QMessageBox.warning(self, "No results", "Run a calculation first.")
+            return
+        out_dir = QFileDialog.getExistingDirectory(
+            self, "Export publication figure panels into…"
+        )
         if not out_dir:
             return
         try:
-            written = ResultsVisualizer(self.ranked, self.cfg).generate_publication_figures(
+            written = self._viz().generate_publication_figures(
                 out_dir, dpi=600, formats=("png", "pdf"), combined=True
             )
         except Exception as exc:  # noqa: BLE001

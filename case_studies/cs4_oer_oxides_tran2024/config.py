@@ -30,14 +30,15 @@ def build_config() -> ReactionConfig:
         name="eta_OER",
         units="V",
         scoring="lower_is_better_linear",
-        params={"x_min": 0.18, "x_max": 0.80},
+        params={"x_min": 0.18, "x_max": 0.75},
         direction="lower_better",
         description=(
             "Theoretical OER overpotential η (V) from GNN-predicted OH* "
             "and O* adsorption energies on all Wulff-shape facets. OOH* "
             "estimated via the universal scaling relation ΔG_OOH = ΔG_OH "
-            "+ 3.26 eV. Lower η = more active catalyst. Linear "
-            "normalisation on [0.18, 0.80] V matches the dataset range."
+            "+ 3.26 eV (Tran et al. 2024). Lower η = more active catalyst. "
+            "Linear normalisation on [0.18, 0.75] V: the lowest η in the set "
+            "and the η < 0.75 V screen of Tran et al."
         ),
         references=(
             "Tran, R. et al. Nanoscale 16, 17090 (2024)",
@@ -50,16 +51,16 @@ def build_config() -> ReactionConfig:
         name="E_PBX",
         units="eV/atom",
         scoring="lower_is_better_linear",
-        params={"x_min": 0.0, "x_max": 0.80},
+        params={"x_min": 0.0, "x_max": 1.7},
         direction="lower_better",
         description=(
-            "Bulk Pourbaix decomposition energy at OER conditions "
-            "(U = 1.23 V vs RHE, pH = 0). E_PBX = 0 means the material "
-            "sits on the Pourbaix hull (thermodynamically stable). "
-            "Materials with E_PBX ≤ 0.50 eV are bulk-stable; those with "
-            "0.50 < E_PBX ≤ 0.80 eV can be nanoscale-stabilized via "
-            "surface energy contributions (Wulff nanoparticle formation "
-            "energy framework). Linear normalisation on [0.0, 0.80] eV."
+            "Bulk Pourbaix decomposition energy as reported by Tran et al. "
+            "(2024), evaluated at U = 1.8 V vs RHE, pH 1 and 80 °C. "
+            "E_PBX = 0 means the material sits on the Pourbaix hull. "
+            "Tran et al. call E_PBX ≤ 0.5 eV/atom bulk-stable and identify "
+            "the rest of their candidates as nanoscale-stabilised. Linear "
+            "normalisation on [0, 1.7] eV/atom (design choice) spans all "
+            "190 candidates (maximum 1.66), so none scores zero."
         ),
         references=(
             "Tran, R. et al. Nanoscale 16, 17090 (2024)",
@@ -75,15 +76,13 @@ def build_config() -> ReactionConfig:
         params={"x_min": 0.5, "x_max": 200_000.0},
         direction="lower_better",
         description=(
-            "Composition-weighted material cost (elemental prices, "
-            "atomic-fraction averaging). Log-normalised on "
-            "[$0.5, $200 000]/kg. Tran et al. used this as an explicit "
-            "screening filter alongside activity and stability."
+            "Material cost (USD/kg) as reported by Tran et al. (2024), from "
+            "commercial price websites (March 2021). Log-normalised on "
+            "[$0.5, $200 000]/kg (design choice). Tran et al. used cost as "
+            "a screening filter alongside activity and stability."
         ),
         references=(
-            "Tran, R. et al. Nanoscale 16, 17090 (2024)",
-            "USGS Mineral Commodity Summaries 2025",
-            "Vesborg & Jaramillo, RSC Adv. 2, 7933 (2012)",
+            "Tran, R. et al. Nanoscale 16, 17090 (2024), doi:10.1039/D4NR01390E",
         ),
     )
 
@@ -92,9 +91,9 @@ def build_config() -> ReactionConfig:
         pathway="acid",
         equilibrium_potential=1.23,
         operating_conditions={
-            "U_op_V_RHE": 1.23,
-            "pH_op": 0.0,
-            "T_K": 298.15,
+            "U_op_V_RHE": 1.8,
+            "pH_op": 1.0,
+            "T_K": 353.15,
         },
         pillars={
             "activity":  PillarSpec(name="activity",  descriptors=(activity,)),

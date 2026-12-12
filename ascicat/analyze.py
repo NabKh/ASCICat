@@ -243,12 +243,18 @@ def crowding_distance(points: np.ndarray) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 
-def entropy_weights(matrix: np.ndarray) -> np.ndarray:
+def entropy_weights(matrix: np.ndarray, *, normalize: bool = True) -> np.ndarray:
     """Shannon-entropy objective weights for the columns of ``matrix``.
 
     Each criterion is weighted by the dispersion of its values: a criterion on
     which candidates barely differ carries little information and gets a small
     weight. Columns must be non-negative (pillar scores already are).
+
+    With ``normalize=True`` (default) each column is first min-max scaled to
+    [0, 1], so the weights depend on the relative spread of each criterion
+    and not on its offset (on raw values, adding a constant to a column
+    changes its weight). ``normalize=False`` applies the entropy formula to
+    the raw values.
 
     .. warning::
         These weights reflect *spread in the data*, not scientific importance.
@@ -270,6 +276,10 @@ def entropy_weights(matrix: np.ndarray) -> np.ndarray:
         raise ValueError("entropy weighting needs at least 2 rows")
     if (x < 0).any():
         raise ValueError("entropy weighting requires non-negative values")
+    if normalize:
+        lo, hi = x.min(axis=0), x.max(axis=0)
+        span = np.where(hi > lo, hi - lo, 1.0)
+        x = np.where(hi > lo, (x - lo) / span, 0.0)
     col_sums = x.sum(axis=0)
     diversity = np.zeros(x.shape[1], dtype=float)
     for j in range(x.shape[1]):

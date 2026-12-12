@@ -1,6 +1,6 @@
-# Continuous-integration workflow for ASCICat v2.
+# Continuous-integration workflow for ASCICat.
 #
-# Runs the full pytest suite on every push to main and on every pull
+# Runs the full pytest suite on every push to master and on every pull
 # request, across the supported Python matrix. Coverage is uploaded to
 # Codecov when available.
 #
@@ -12,10 +12,10 @@ name: tests
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     tags: ["v*"]
   pull_request:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
 
 concurrency:
@@ -30,11 +30,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
         include:
           # Sanity-check on macOS for the most recent Python only.
           - os: macos-latest
-            python-version: "3.12"
+            python-version: "3.13"
 
     steps:
       - name: Check out

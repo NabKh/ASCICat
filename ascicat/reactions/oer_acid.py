@@ -9,7 +9,7 @@ Acidic OER is the **central stability problem** of the entire field:
 only IrO₂ - and (sometimes) RuO₂ - survive U > 1.5 V at pH 0 with S-number
 > 10⁵. Most other oxides dissolve. This is why iridium dominates PEM
 electrolyzer capex despite being one of the rarest noble metals
-(US-critical 2025; HHI > 8000).
+(US-critical 2025; HHI 7315 with the bundled production shares).
 
 Activity descriptors
 --------------------
@@ -35,7 +35,8 @@ Stability - multi-pronged
    discriminator. Materials Project Pourbaix module (Persson 2012,
    Singh 2017).
 2. **S-number** - Cherevko-Mayrhofer 2018 operando dissolution metric;
-   the experimental gold standard. Most candidates < 10⁴; IrO₂ ≈ 10⁶.
+   the experimental standard for dissolution stability. The scoring
+   bracket [10³, 10⁷] is a design choice meant to span reported values.
 3. **Critical-mineral guard** - soft penalty on US-2025-critical elements
    (Ir, Ru, Pt). Set ``fails_score=0.0`` for strict PGM-free screens.
 

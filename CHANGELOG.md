@@ -7,9 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-06-16
+## [1.0.0] - unreleased
 
-First public release of ASCICat, accompanying the research article.
+First release of ASCICat, accompanying the research article.
 
 ### Added
 
@@ -17,7 +17,7 @@ First public release of ASCICat, accompanying the research article.
 - `DescriptorSpec`, `PillarSpec`, `ReactionConfig`: immutable dataclass
   schema where activity / stability / cost pillars each carry an
   arbitrary list of descriptors with literature-grounded scoring
-  functions and DOI references attached to each numerical default.
+  functions and literature references attached to each descriptor.
 - `ScoringRegistry` with 12 vectorised scoring functions:
   `volcano_linear`, `volcano_gaussian`, `volcano_log`,
   `lower_is_better_linear`, `lower_is_better_log`,
@@ -30,13 +30,13 @@ First public release of ASCICat, accompanying the research article.
 
 #### Built-in reaction defaults (10 reactions)
 - HER acid + alkaline (ΔG_H volcano around 0 eV).
-- OER acid + alkaline (ΔG_O−ΔG_OH × η_theo activity, Pourbaix +
-  S-number stability).
+- OER acid + alkaline (ΔG_O−ΔG_OH × η_theo activity; Pourbaix +
+  S-number stability for acid, Pourbaix stability for alkaline).
 - ORR (ΔG_OH volcano apex 0.92 eV vs RHE; Pt(111) sits ~0.10 eV too
   strong, per Stamenkovic 2007).
 - CO2RR - CO, HCOOH, CH4, C2 pathways.
-- NRR (ΔG_N₂H volcano + HER-suppression guard).
-- Every numeric parameter is referenced inline to a peer-reviewed DOI.
+- NRR (|U_L − U_eq| limiting-potential activity + HER-suppression guard).
+- Each descriptor carries a `references` field.
 
 #### Auto-pricing
 - `prices/element_prices_2026.yaml` - 50+ elements, USD/kg, 2025–2026
@@ -50,7 +50,7 @@ First public release of ASCICat, accompanying the research article.
 
 #### Uncertainty / sensitivity
 - `SensitivityAnalyzer.weight_bootstrap(...)` - Gaussian perturbation
-  of pillar weights with simplex projection.
+  of pillar weights, clipped at zero and renormalised.
 - `SensitivityAnalyzer.descriptor_uncertainty_bootstrap(...)` - per-row
   Gaussian noise on every descriptor with a non-empty σ column.
 - `SensitivityAnalyzer.scoring_range_bootstrap(...)` - log-normal
@@ -90,19 +90,61 @@ First public release of ASCICat, accompanying the research article.
 - `ascicat` CLI with 12 subcommands (`list-reactions`, `info`,
   `dump-config`, `rank`, `sensitivity`, `enrich-prices`, `figures`,
   `analyze`, `batch`, `examples`, `cite`, `gui`).
-- Desktop GUI (PyQt5 + matplotlib) with twelve plot types and sensitivity-bootstrap runner.
+- Desktop GUI (PyQt5 + matplotlib) with ten plot types and a sensitivity-bootstrap runner.
 
 #### Legacy single-descriptor adapter
 - `upgrade_legacy_config(legacy_cfg)` - duck-typed adapter that wraps
   any single-descriptor screening config of shape
   `(activity_descriptor, optimal_value, stability_range, cost_range)`.
-  Numerical equivalence with the legacy single-descriptor pipeline is
-  verified to 1e-12 in `tests/test_legacy_adapter.py`.
+  The tests check agreement with the legacy formulae to 1e-12.
 
 ### Test suite
 - Unit + integration tests across scoring registry, spec layer,
   aggregator, legacy adapter, calculator, sensitivity, prices, reaction
   registry, CLI, viz, analyze, batch.
+
+### Changes since the code was first made public (June 2026)
+
+Corrections and additions made while preparing the research article;
+case-study rankings changed accordingly (see `case_studies/README.md`).
+
+#### Fixed
+- Selection probability `prob_top{k}`: a draw counts only if the candidate's
+  score is defined, and exact ties are broken at random, so the column sums
+  to at most k. New column `frac_nan`.
+- Descriptor-uncertainty bootstrap: a missing σ for a defined value now raises
+  instead of being read as zero; descriptors scored on a log scale (prices,
+  rates) are perturbed log-normally and stay positive.
+- Scoring-range bootstrap: docstring matches the mean-one log-normal
+  multiplier; parameters equal to zero are reported; fallbacks are counted in
+  `result.attrs["n_fallback"]`.
+- Entropy weights are computed on min-max normalised columns
+  (`normalize=False` applies the formula to raw values).
+- Non-finite weights and scorer parameters are rejected; numeric strings in
+  YAML parameters (`1e5`) are read as numbers.
+- Price table: values checked against USGS Mineral Commodity Summaries 2025
+  (2024 estimates); Mo, Re, Sb, Bi, Ge, V and others corrected. Critical-mineral
+  flags: Os is not on the US 2025 list; graphite (C), phosphate (P) and
+  potash (K) added. Production shares without an MCS table are flagged
+  as estimates.
+- Wrong or unresolvable references removed or corrected; physics of several
+  docstrings corrected (surface-energy argument, *OCHO binds through O,
+  US 2025 status of Cu, Ag, Bi, Sn, Pb); design choices labelled as such.
+
+#### Added
+- `ascicat.prices.composition`: composition parsing and mass-fraction-weighted
+  price, HHI (most concentrated constituent, or mass-weighted) and
+  critical-mineral flags for any material; `enrich_dataframe` accepts
+  formulas (`composition_column=`).
+
+#### Changed
+- GUI: weights start from the loaded configuration and one weight set is used
+  for ranking, plots and sensitivity; the plot menu has ten plot types
+  (Pareto front, rank shift, correlation matrix and sensitivity bands added;
+  redundant plots removed); "Export all" saves every plot as PNG and PDF.
+- Case studies: costs recomputed with mass-fraction weighting
+  (`case_studies/prepare_inputs.py`); CO2RR CHO and COCOH apexes anchored on
+  fcc Cu in OCx24; OER-oxide activity and stability windows revised.
 
 [Unreleased]: https://github.com/NabKh/ASCICat/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/NabKh/ASCICat/releases/tag/v1.0.0

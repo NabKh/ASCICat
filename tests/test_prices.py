@@ -117,7 +117,7 @@ class TestPriceLookup:
 
     def test_snapshot_year_is_int(self) -> None:
         assert isinstance(get_snapshot_year(), int)
-        assert get_snapshot_year() >= 2025
+        assert get_snapshot_year() >= 2024  # MCS 2025 reports 2024 estimates
 
 
 # ---------------------------------------------------------------------------
@@ -145,8 +145,11 @@ class TestCriticalFlags:
 
     def test_critical_table_has_all_pgms(self) -> None:
         table = get_critical_table()
-        for pgm in ("Pt", "Pd", "Rh", "Ir", "Ru", "Os"):
+        # The US 2025 list names Ir, Pd, Pt, Rh and Ru; osmium is not on it.
+        for pgm in ("Pt", "Pd", "Rh", "Ir", "Ru"):
             assert table[pgm]["us_critical_2025"] is True
+        assert table["Os"]["us_critical_2025"] is False
+        assert table["Os"]["eu_crm_2023"] is True
 
 
 # ---------------------------------------------------------------------------
@@ -174,8 +177,8 @@ class TestEnrichDataframe:
         assert out.loc[1, "cost_USD_per_kg"] < 50.0  # Cu cheap
         # unknown element gets NaN by default
         assert math.isnan(out.loc[3, "cost_USD_per_kg"])
-        # binary flags fall back to False (= 0)
-        assert out.loc[3, "is_us_critical_2025"] == 0
+        # an unknown element is never silently "not critical"
+        assert math.isnan(out.loc[3, "is_us_critical_2025"])
 
     def test_on_missing_raise(self, df: pd.DataFrame) -> None:
         with pytest.raises(KeyError):

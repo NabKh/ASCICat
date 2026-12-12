@@ -137,8 +137,8 @@ def volcano_linear(values: Any, params: dict[str, Any]) -> np.ndarray:
     Used for
     --------
     ΔE_ads or ΔG_ads with a single Sabatier optimum (HER ΔG_H ≈ 0,
-    ORR ΔG_OH apex ≈ 0.92 eV - Pt(111) sits at ≈ 0.82 eV, ~0.1 eV too
-    strong; see ``reactions.orr`` - etc.).
+    ORR ΔG_OH apex ≈ 0.92 eV, above the ≈ 0.82 eV of Pt(111), which binds
+    OH about 0.1 eV too strongly; see ``reactions.orr`` - etc.).
 
     References
     ----------
@@ -198,7 +198,7 @@ def volcano_log(values: Any, params: dict[str, Any]) -> np.ndarray:
 
     Used for
     --------
-    Exchange-current density log(i₀) (Nørskov-Bligaard 2005, JES 152, J23),
+    Exchange-current density log(i₀) (Nørskov et al. 2005, JES 152, J23),
     turnover frequency from the energy-span model (Kozuch-Shaik 2011,
     Acc. Chem. Res. 44, 101).
 
@@ -351,7 +351,9 @@ def pourbaix_step(values: Any, params: dict[str, Any]) -> np.ndarray:
     Parameters
     ----------
     tau : float
-        Decay timescale in eV/atom. Conventional: 0.05–0.10.
+        Decay scale in eV/atom (ASCICat default 0.05). The soft step is an
+        ASCICat construction, not a literature convention: τ is a design
+        choice and should be reported with any result.
 
     Used for
     --------

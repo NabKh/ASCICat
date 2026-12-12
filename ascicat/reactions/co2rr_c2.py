@@ -7,20 +7,22 @@
 
 The C₂ pathway requires **C–C coupling** between two CO-derived
 intermediates. This is largely a Cu-only story, with selectivity steered
-by step density / coordination number (Sargent et al.). Faceted nanoparticles,
+by step density / coordination number (Nitopi et al. 2019). Faceted nanoparticles,
 grain boundaries, and oxide-derived Cu (OD-Cu) all bias toward C₂.
 
 Activity descriptors
 --------------------
-1. **ΔE_CO** - same primary descriptor as the CH₄ pathway (gas-phase CO ref,
-   more negative = stronger; Cu sits near x_star ≈ −0.6 eV - strong enough to
-   retain CO for C–C coupling, not so strong it poisons). We use ΔE rather than
-   ΔG to match the Peterson-Nørskov plotting convention for C₂. σ = 0.25 eV.
+1. **ΔE_CO** - electronic CO binding energy (gas-phase CO reference, more
+   negative = stronger; Cu sits near x_star ≈ −0.6 eV - strong enough to
+   retain CO for C–C coupling, not so strong it poisons). Note that the CH₄
+   default uses ΔG_CO with the same numerical apex; ΔE and ΔG differ by the
+   ZPE and entropy terms of adsorbed CO, so both values are approximate
+   starting points (design choices) to be matched to the data's convention.
+   σ = 0.25 eV.
 2. **step_density** - higher-is-better dimensionless metric (e.g.
    fraction of step sites among surface sites, or 1/CN_avg). Default
    range [0.0, 0.5]; covers flat (111) (≈ 0) up to step-rich
-   nanoparticles (≈ 0.4-0.5). Sargent group's Adv. Sci. 2022 reviews
-   discuss this scaling.
+   nanoparticles (≈ 0.4-0.5). The range is a design choice.
 
 Aggregated by ``geometric_mean``: both must hold for selective C-C coupling.
 
@@ -31,7 +33,7 @@ bulk-Pourbaix at -1.0 V as a conservative proxy.
 
 Cost
 ----
-Cu, OD-Cu, doped-Cu - all non-critical, ~$10/kg.
+Cu, OD-Cu, doped-Cu - Cu is on the US 2025 critical-minerals list but cheap (~$10/kg).
 
 Foundational references
 -----------------------
@@ -39,7 +41,6 @@ Foundational references
 - Peterson, A. A.; Nørskov, J. K. *J. Phys. Chem. Lett.* **3**, 251 (2012).
   DOI: 10.1021/jz201461p.
 - Hori, Y. *Modern Aspects of Electrochemistry*, vol. 42 (Springer, 2008).
-- Sargent group reviews on Cu morphology / step density (Wang et al. 2020-2022).
 
 Notes
 -----
@@ -89,7 +90,7 @@ def default_config() -> ReactionConfig:
         direction="higher_better",
         description=(
             "Step / under-coordinated-site density on the surface; higher "
-            "values favour C–C coupling (Sargent group, Adv. Sci. 2022)."
+            "values favour C–C coupling (range is a design choice)."
         ),
         references=("Nitopi, S. et al. Chem. Rev. 119, 7610 (2019), DOI 10.1021/acs.chemrev.8b00705",),
     )

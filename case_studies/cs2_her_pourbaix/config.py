@@ -6,7 +6,7 @@ aggregated with ``min_worst`` so the score reflects the **worst-case**
 Pourbaix-stability across the operating-potential window:
 
 - ``decomp_pH0_V0``      - bulk Pourbaix at U=0 V vs RHE, pH=0
-                           (HER equilibrium potential, Singh 2017 convention)
+                           (HER equilibrium potential)
 - ``decomp_pH0_Vneg05``  - bulk Pourbaix at U=−0.5 V vs RHE, pH=0
                            (cathodic-overpotential excursion)
 
@@ -65,10 +65,12 @@ def build_config():
 
     return replace(
         cs2,
-        pathway="acid_BEEFvdW_pourbaix_worstcase",
+        pathway="acid_RPBE_dE_pourbaix_worstcase",
         description=(
-            "CS2 - HER acidic, BEEF-vdW ΔE activity + worst-case bulk-Pourbaix "
-            "stability across U ∈ [−0.5, 0] V vs RHE (pH=0, MP-derived). "
+            "CS2 - HER acidic, ΔE_H activity (RPBE) + worst-case bulk-Pourbaix "
+            "stability at U = 0 and -0.5 V vs RHE, pH 0 (computed for this "
+            "work from Materials Project entries; soft-step τ = 0.05 eV/atom, "
+            "design choice). "
             "Same 361 candidates as CS1; multi-descriptor stability pillar "
             "demonstrates the package's `min_worst` aggregator."
         ),

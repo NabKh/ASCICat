@@ -1,8 +1,25 @@
-"""CS3 - CO2RR three pathways (CO, CHO, COCOH).
+"""CS3 - CO2RR three pathways (CO, CHO, COCOH) on OCx24 surfaces.
 
-Three configs with three pathway-specific Sabatier optima. All share
-the same stability (γ) and cost pillars; only the active-column
-``DescriptorSpec`` and ``x_star`` differ.
+Data: the 55,913 binary surfaces of the Open Catalyst Experiments 2024
+computed dataset (Abed et al. 2024, comp_df_241022.csv) that carry a
+cleavage energy. Adsorption energies (VASP, RPBE; AdsorbML pipeline) and the
+cleavage energy (column ``surface_energy``) are taken unchanged from OCx24;
+``Cost`` is computed by ``case_studies/prepare_inputs.py`` (mass-fraction
+weighting, bundled USGS MCS 2025 prices).
+
+Activity apexes (electronic adsorption energies, gas-phase references of
+OCx24):
+
+- CO pathway: -0.67 eV on *CO, the CO-evolution optimum of Liu et al. (2017)
+  as used by Tran & Ulissi (2018) and in OCx24.
+- CHO and COCOH pathways: no published optimum exists on this energy scale.
+  The apex is anchored on copper, the reference catalyst for CH4 and C2
+  products: the median of the OCx24 minimum adsorption energy over the nine
+  facets of fcc Cu (mp-30) in the same dataset, -0.22 eV (*CHO) and
+  -0.42 eV (*COCOH). For comparison the fcc-Cu median for *CO is -0.70 eV,
+  close to the published CO optimum.
+
+σ = 0.15 eV for all three is a design choice.
 
 Run as a script to dump three YAMLs the GUI can load::
 
@@ -19,22 +36,34 @@ from ascicat import DescriptorSpec, PillarSpec, ReactionConfig
 from ascicat.reactions._common import surface_energy_descriptor
 
 
-# Pathway-specific Sabatier optima (Peterson-Nørskov 2010):
+# Pathway-specific apexes on OCx24 electronic adsorption energies (see the
+# module docstring for their provenance). Equilibrium potentials vs RHE from
+# Nitopi et al. (2019), Table 2; they are metadata and enter no score.
+OCX24_REF = "Abed, J. et al. arXiv:2411.11783 (2024), OCx24, doi:10.48550/arXiv.2411.11783"
 PATHWAYS = {
     "CO": {
         "x_star": -0.67,
         "label": "CO2RR-CO (2e⁻ - CO production)",
-        "equilibrium_potential": -0.11,
+        "equilibrium_potential": -0.10,
+        "apex_note": "CO-evolution optimum of Liu et al. (2017), as used by Tran & Ulissi (2018) and OCx24",
+        "apex_refs": (
+            "Liu, X. et al. Nat. Commun. 8, 15438 (2017), doi:10.1038/ncomms15438",
+            "Tran, K. & Ulissi, Z. W. Nat. Catal. 1, 696 (2018), doi:10.1038/s41929-018-0142-1",
+        ),
     },
     "CHO": {
-        "x_star": -0.48,
+        "x_star": -0.22,
         "label": "CO2RR-CHO (8e⁻ - CH₄ via formyl intermediate)",
         "equilibrium_potential": 0.17,
+        "apex_note": "median *CHO energy over the facets of fcc Cu (mp-30) in OCx24 (design rule)",
+        "apex_refs": (),
     },
     "COCOH": {
-        "x_star": -0.32,
+        "x_star": -0.42,
         "label": "CO2RR-C₂ (12e⁻ - C₂H₄/C₂H₅OH via C–C coupling)",
         "equilibrium_potential": 0.08,
+        "apex_note": "median *COCOH energy over the facets of fcc Cu (mp-30) in OCx24 (design rule)",
+        "apex_refs": (),
     },
 }
 
@@ -51,17 +80,27 @@ def build_config(pathway: str) -> ReactionConfig:
         params={"x_star": spec["x_star"], "sigma": 0.15},
         direction="volcano",
         description=(
-            f"CO2RR via *{pathway}: ΔE adsorption energy of the "
-            f"rate-determining intermediate (BEEF-vdW). Sabatier apex at "
-            f"{spec['x_star']:+.2f} eV per Peterson-Nørskov 2010."
+            f"CO2RR via *{pathway}: electronic adsorption energy from OCx24 "
+            f"(VASP, RPBE). Apex {spec['x_star']:+.2f} eV: {spec['apex_note']}; "
+            "σ = 0.15 eV (design choice)."
         ),
-        references=(
-            "Peterson, A. A. & Nørskov, J. K. J. Phys. Chem. Lett. 1, 3192 (2010)",
-            "Shuaibi, M. et al. (2024) - OCx24 dataset (DFT calculations)",
-        ),
+        references=(OCX24_REF,) + spec["apex_refs"],
     )
 
     stability = surface_energy_descriptor(x_min=0.1, x_max=5.0)
+    stability = DescriptorSpec(
+        name=stability.name,
+        units=stability.units,
+        scoring=stability.scoring,
+        params=dict(stability.params),
+        direction=stability.direction,
+        description=(
+            "OCx24 cleavage energy of the surface (column surface_energy), "
+            "lower scores higher on [0.1, 5.0] (design choice). A proxy for "
+            "facet stability, not for electrochemical stability."
+        ),
+        references=(OCX24_REF,),
+    )
 
     cost = DescriptorSpec(
         name="Cost",
@@ -70,13 +109,11 @@ def build_config(pathway: str) -> ReactionConfig:
         params={"x_min": 0.5, "x_max": 200_000.0},
         direction="lower_better",
         description=(
-            "Composition-weighted material cost (USGS MCS 2024 element prices; "
-            "pre-computed in the OCx24-derived dataset)."
+            "Material cost in USD per kg: mass-fraction-weighted element "
+            "prices (bundled USGS MCS 2025 snapshot) for the surface "
+            "composition; log-normalised on [$0.5, $200 000]/kg (design choice)."
         ),
-        references=(
-            "USGS Mineral Commodity Summaries 2024",
-            "Vesborg & Jaramillo, RSC Adv. 2, 7933 (2012)",
-        ),
+        references=("USGS Mineral Commodity Summaries 2025, doi:10.3133/mcs2025",),
     )
 
     return ReactionConfig(
@@ -92,8 +129,8 @@ def build_config(pathway: str) -> ReactionConfig:
         default_weights=(1 / 3, 1 / 3, 1 / 3),
         description=spec["label"],
         references=(
-            "Peterson, A. A. & Nørskov, J. K. J. Phys. Chem. Lett. 1, 3192 (2010)",
-            "Shuaibi, M. et al. (2024) - OCx24 dataset",
+            OCX24_REF,
+            "Nitopi, S. et al. Chem. Rev. 119, 7610 (2019), doi:10.1021/acs.chemrev.8b00705",
         ),
     )
 

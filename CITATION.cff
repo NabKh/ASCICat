@@ -14,9 +14,9 @@ type: software
 authors:
   - given-names: Nabil
     family-names: Khossossi
-    email: n.khossossi@edu.umi.ac.ma
-    affiliation: "Université Moulay Ismail, Faculté des Sciences"
-    # orcid: "https://orcid.org/0000-0002-XXXX-XXXX"
+    email: n.khossossi@differ.nl
+    affiliation: "Dutch Institute for Fundamental Energy Research (DIFFER), Eindhoven, The Netherlands"
+    orcid: "https://orcid.org/0000-0002-3914-4162"
 identifiers:
   - type: url
     value: "https://github.com/NabKh/ASCICat"
@@ -46,7 +46,7 @@ keywords:
   - critical-minerals
 license: MIT
 version: 1.0.0
-date-released: "2026-06-16"
+date-released: "2026-12-12"
 
 # preferred-citation will be filled when the accompanying manuscript is accepted.
 # preferred-citation:

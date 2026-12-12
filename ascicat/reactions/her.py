@@ -8,22 +8,23 @@
 
 Activity descriptor - Gibbs free energy of H adsorption ΔG_H, CHE-corrected
 (Nørskov et al. 2004). Volcano apex at ΔG_H ≈ 0 eV with σ ≈ 0.15 eV
-tolerance. The CHE-corrected free energy is preferred over the bare
-electronic ΔE because the ZPE+TΔS terms shift the optimum from
-ΔE_H ≈ −0.27 eV to ΔG_H ≈ 0 eV.
+tolerance. With the standard correction ΔG_H ≈ ΔE_H + 0.24 eV (Nørskov et al.
+2005), the electronic-energy optimum is ΔE_H ≈ −0.24 eV; data given as
+electronic energies need the apex on that scale (for example ΔE_H = −0.27 eV,
+i.e. ΔG_H ≈ −0.03 eV, as adopted by Tran & Ulissi 2018 and Oguz et al. 2025).
 
-Note on the volcano width - σ = 0.15 eV is the literature Nørskov-Bligaard
-tolerance and is the default. It is deliberately narrow; for screening against
-*noisy experimental* performance a wider or Gaussian volcano discriminates
-better (see ``case_studies/cs5_her_validation_ocx24``, where σ=0.15 is too
-narrow to track the OCx24 measurements but a Gaussian σ≈0.3 recovers a
-significant correlation). This is exactly the kind of choice the sensitivity
-analysis is designed to expose - sweep it rather than trusting one value.
+Note on the volcano width - σ = 0.15 eV follows the half-width of the HER
+window used by Oguz et al. (2025); it is a design choice. It is deliberately
+narrow; for screening against noisy measured performance a wider or Gaussian
+volcano may discriminate better. This is exactly the kind of choice the
+sensitivity analysis is designed to expose - sweep it rather than trusting
+one value.
 
 Stability descriptor - surface energy γ (legacy default; cathodic conditions
 are mild for most metals so a thermodynamic proxy is acceptable here).
-Bulk-Pourbaix can be added by the user via ``with_pourbaix_guard()`` when
-their dataframe carries the column.
+Bulk-Pourbaix stability can be used instead when the dataframe carries the
+column: replace the stability pillar with ``cfg.with_pillar("stability", ...)``
+built from ``reactions._common.bulk_pourbaix_descriptor``.
 
 Cost - material price + HHI supply concentration. PGM-free is the active
 research front (2024-26): Ni-Mo, Co-P, MoS₂ candidates beat Pt on cost
@@ -70,7 +71,7 @@ def default_config(*, alkaline: bool = False) -> ReactionConfig:
         description=(
             "Gibbs free energy of H* adsorption (CHE-corrected). Sabatier "
             "optimum at ΔG_H = 0 eV (thermoneutral); σ = 0.15 eV tolerance "
-            "matches Nørskov-Bligaard 2005 width."
+            "(design choice; half-width of the window of Oguz et al. 2025)."
         ),
         references=(
             "Nørskov, J. K. et al. J. Electrochem. Soc. 152, J23 (2005)",

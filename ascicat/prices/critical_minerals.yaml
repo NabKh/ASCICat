@@ -1,9 +1,12 @@
 # Critical-mineral flags for catalysis-relevant elements.
 #
 # us_critical_2025: appears on the U.S. 2025 Final List of Critical Minerals
-#   (USGS / DOI, OFR2025-1047, https://pubs.usgs.gov/publication/ofr20251047)
-# eu_crm_2023: appears on the EU Critical Raw Materials list 2023
-#   (https://single-market-economy.ec.europa.eu/sectors/raw-materials/areas-specific-interest/critical-raw-materials_en)
+#   (Federal Register notice 2025-19813, 90 FR 50494, 7 Nov 2025; methodology in
+#   USGS Open-File Report 2025-1047, doi:10.3133/ofr20251047)
+# eu_crm_2023: appears among the critical raw materials of Regulation (EU)
+#   2024/1252 (Critical Raw Materials Act), Annex II (the 2023 list)
+# Elements absent from this file are unknown, not "non-critical": the
+# composition-level helpers return NaN for them.
 #
 # Both lists evolve; refresh annually. The `is_us_critical_2025` column
 # emitted by ASCICat reactions reads from this file.
@@ -35,7 +38,7 @@ elements:
   Ta: { us_critical_2025: true,  eu_crm_2023: true }
   W:  { us_critical_2025: true,  eu_crm_2023: true }
   Re: { us_critical_2025: true,  eu_crm_2023: false }
-  Os: { us_critical_2025: true,  eu_crm_2023: true }
+  Os: { us_critical_2025: false, eu_crm_2023: true }   # US list names Ir, Pd, Pt, Rh, Ru only
   Ir: { us_critical_2025: true,  eu_crm_2023: true }
   Pt: { us_critical_2025: true,  eu_crm_2023: true }
   Au: { us_critical_2025: false, eu_crm_2023: false }
@@ -51,7 +54,7 @@ elements:
 
   Li: { us_critical_2025: true,  eu_crm_2023: true }
   Na: { us_critical_2025: false, eu_crm_2023: false }
-  K:  { us_critical_2025: false, eu_crm_2023: false }
+  K:  { us_critical_2025: true,  eu_crm_2023: false }  # potash is on the US 2025 list (modelling choice)
   Mg: { us_critical_2025: true,  eu_crm_2023: true }
   Ca: { us_critical_2025: false, eu_crm_2023: false }
 
@@ -65,3 +68,7 @@ elements:
   Tb: { us_critical_2025: true,  eu_crm_2023: true }
   Dy: { us_critical_2025: true,  eu_crm_2023: true }
   Yb: { us_critical_2025: true,  eu_crm_2023: true }
+
+  # Non-metals present in the price table
+  C:  { us_critical_2025: true,  eu_crm_2023: true }   # graphite (US), natural graphite (EU)
+  P:  { us_critical_2025: true,  eu_crm_2023: true }   # phosphate (US), phosphate rock and phosphorus (EU)
