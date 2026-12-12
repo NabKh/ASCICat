@@ -209,8 +209,9 @@ def s_number_descriptor(
     """Cherevko-Mayrhofer operando S-number (log higher-is-better).
 
     The gold-standard experimental stability metric for OER catalysts.
-    Default range [10³, 10⁷] brackets the published spectrum: most metals
-    in acidic OER < 10⁴; benchmark IrO₂ ≈ 10⁶–10⁷.
+    Default range [10³, 10⁷] (design choice) is meant to span reported
+    values, from dissolving metals to the most stable Ir oxides; check it
+    against the values in your data.
     """
     import math
 

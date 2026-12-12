@@ -42,7 +42,7 @@ multi-scale stability funnel:
 5. **Metastability** - energy above the convex hull (E\_hull)
 6. **Material cost** - composition-weighted elemental prices
 
-**190 candidates** passed all screening criteria (Tables 1--7 of the SI).
+**190 candidates** passed all screening criteria (the SI candidate tables).
 Of these, 122 are bulk-stable (E\_PBX ≤ 0.50 eV/atom) and 68 are
 nanoscale-stabilised candidates with larger E\_PBX (39 between 0.5 and 0.8,
 29 above 0.8, maximum 1.66 eV/atom).
@@ -50,7 +50,7 @@ nanoscale-stabilised candidates with larger E\_PBX (39 between 0.5 and 0.8,
 ## Data in this case study
 
 The CSV `data/oer_oxides_tran2024.csv` contains **190 candidate oxides**
-transcribed from SI Tables 1--8, with the following columns:
+transcribed from the SI candidate tables, with the following columns:
 
 | Column | Pillar | Description |
 |---|---|---|
@@ -158,7 +158,7 @@ surface/facet, with:
 This is the **raw computational database** for all 4,119 oxides - not
 just the 190 screened candidates. The 190 candidates in our CSV were
 obtained by applying the multi-scale screening funnel described in the
-paper and are tabulated in SI Tables 1--8. See SI Section "Database
+paper and are tabulated in the SI candidate tables. See SI Section "Database
 usage" (p. 11) for the full JSON schema.
 
 ## References

@@ -53,6 +53,9 @@ Rankings of the case studies change slightly (see `case_studies/README.md`).
 ## [1.0.0] - 2026-06-16
 
 First public release of ASCICat, accompanying the research article.
+Five entries below were corrected in 1.1.0 where they
+misdescribed the 1.0.0 code (references, OER and NRR defaults, weight
+bootstrap, GUI plot count).
 
 ### Added
 
@@ -60,7 +63,7 @@ First public release of ASCICat, accompanying the research article.
 - `DescriptorSpec`, `PillarSpec`, `ReactionConfig`: immutable dataclass
   schema where activity / stability / cost pillars each carry an
   arbitrary list of descriptors with literature-grounded scoring
-  functions and DOI references attached to each numerical default.
+  functions and literature references attached to each descriptor.
 - `ScoringRegistry` with 12 vectorised scoring functions:
   `volcano_linear`, `volcano_gaussian`, `volcano_log`,
   `lower_is_better_linear`, `lower_is_better_log`,
@@ -73,13 +76,13 @@ First public release of ASCICat, accompanying the research article.
 
 #### Built-in reaction defaults (10 reactions)
 - HER acid + alkaline (ΔG_H volcano around 0 eV).
-- OER acid + alkaline (ΔG_O−ΔG_OH × η_theo activity, Pourbaix +
-  S-number stability).
+- OER acid + alkaline (ΔG_O−ΔG_OH × η_theo activity; Pourbaix +
+  S-number stability for acid, Pourbaix stability for alkaline).
 - ORR (ΔG_OH volcano apex 0.92 eV vs RHE; Pt(111) sits ~0.10 eV too
   strong, per Stamenkovic 2007).
 - CO2RR - CO, HCOOH, CH4, C2 pathways.
-- NRR (ΔG_N₂H volcano + HER-suppression guard).
-- Every numeric parameter is referenced inline to a peer-reviewed DOI.
+- NRR (|U_L − U_eq| limiting-potential activity + HER-suppression guard).
+- Each descriptor carries a `references` field.
 
 #### Auto-pricing
 - `prices/element_prices_2026.yaml` - 50+ elements, USD/kg, 2025–2026
@@ -93,7 +96,7 @@ First public release of ASCICat, accompanying the research article.
 
 #### Uncertainty / sensitivity
 - `SensitivityAnalyzer.weight_bootstrap(...)` - Gaussian perturbation
-  of pillar weights with simplex projection.
+  of pillar weights, clipped at zero and renormalised.
 - `SensitivityAnalyzer.descriptor_uncertainty_bootstrap(...)` - per-row
   Gaussian noise on every descriptor with a non-empty σ column.
 - `SensitivityAnalyzer.scoring_range_bootstrap(...)` - log-normal
@@ -133,7 +136,7 @@ First public release of ASCICat, accompanying the research article.
 - `ascicat` CLI with 12 subcommands (`list-reactions`, `info`,
   `dump-config`, `rank`, `sensitivity`, `enrich-prices`, `figures`,
   `analyze`, `batch`, `examples`, `cite`, `gui`).
-- Desktop GUI (PyQt5 + matplotlib) with twelve plot types and sensitivity-bootstrap runner.
+- Desktop GUI (PyQt5 + matplotlib) with six plot types in its plot menu and a sensitivity-bootstrap runner.
 
 #### Legacy single-descriptor adapter
 - `upgrade_legacy_config(legacy_cfg)` - duck-typed adapter that wraps

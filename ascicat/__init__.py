@@ -12,8 +12,10 @@ Public API. The canonical import path is::
         BatchRunner, BatchConfig, BatchJob,
     )
 
-Every numerical default in the built-in reaction registry carries a
-DOI in its descriptor's ``references`` field; inspect at runtime via
+Each built-in default records its provenance in the descriptor's
+``references`` and ``description`` fields: values taken from the
+literature carry the reference, and ASCICat's own design choices are
+labelled as such. Inspect at runtime via
 ``cfg.activity.descriptors[0].references``.
 
 Citation

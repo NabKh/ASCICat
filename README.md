@@ -128,16 +128,17 @@ Python ≥ 3.10. Runtime deps: `numpy`, `pandas`, `pyyaml`, `scipy`,
 ```python
 import pandas as pd
 from ascicat import ASCICalculator, get_default_config
+from ascicat.prices import enrich_dataframe
 
 cfg = get_default_config("HER")    # 10 reactions built in; see list_reactions()
 
 df = pd.DataFrame({
-    "name":            ["Pt", "Pd", "Ni", "MoS2_edge", "Au", "Cu"],
-    "dG_H":            [-0.09, -0.18, -0.28, 0.06, 0.30, 0.10],   # eV
-    "surface_energy":  [ 2.49,  2.00,  2.45, 0.50, 1.51, 1.79],   # J/m²
-    "cost_USD_per_kg": [32000, 30000,    18,  200, 60000,    9],
-    "HHI":             [ 5400,  2900,  2900, 4500,   600, 1100],
+    "name":           ["Pt", "Pd", "Ni", "Cu3Pt", "Au", "Cu"],
+    "dG_H":           [-0.09, -0.18, -0.28, -0.05, 0.30, 0.10],   # eV
+    "surface_energy": [ 2.49,  2.00,  2.45,  2.10, 1.51, 1.79],   # J/m²
 })
+# price (USD/kg, mass-weighted), HHI and critical flag from the bundled tables
+df = enrich_dataframe(df, composition_column="name")
 
 ranked = ASCICalculator(cfg).rank(df).sort_values("rank")
 print(ranked[["name", "S_activity", "S_stability", "S_cost", "ASCI_score", "rank"]])
@@ -177,7 +178,7 @@ ASCICat/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/        # bug-report / feature-request forms
 │   ├── PULL_REQUEST_TEMPLATE.md
-│   └── workflows/tests.yml    # pytest matrix: ubuntu × {3.10, 3.11, 3.12} + macos
+│   └── workflows/tests.yml    # pytest matrix: ubuntu × {3.10, 3.11, 3.12, 3.13} + macos
 ├── ascicat/
 │   ├── spec.py                # DescriptorSpec / PillarSpec / ReactionConfig
 │   ├── scoring_registry.py    # 12 scoring functions
@@ -192,7 +193,7 @@ ASCICat/
 │   ├── legacy.py              # upgrade_legacy_config, wrap older single-descriptor configs
 │   ├── reactions/             # 10 built-in reaction defaults with DOIs
 │   └── prices/                # bundled price + supply + criticality YAMLs
-├── tests/                     # pytest suite (580 tests)
+├── tests/                     # pytest suite
 ├── tutorials/                 # 3 Jupyter notebooks
 ├── case_studies/              # 4 reproducible case studies with data + configs
 ├── quickdemo/                 # minimal CSV + ranked output for quick testing

@@ -22,8 +22,9 @@ one value.
 
 Stability descriptor - surface energy γ (legacy default; cathodic conditions
 are mild for most metals so a thermodynamic proxy is acceptable here).
-Bulk-Pourbaix can be added by the user via ``with_pourbaix_guard()`` when
-their dataframe carries the column.
+Bulk-Pourbaix stability can be used instead when the dataframe carries the
+column: replace the stability pillar with ``cfg.with_pillar("stability", ...)``
+built from ``reactions._common.bulk_pourbaix_descriptor``.
 
 Cost - material price + HHI supply concentration. PGM-free is the active
 research front (2024-26): Ni-Mo, Co-P, MoS₂ candidates beat Pt on cost

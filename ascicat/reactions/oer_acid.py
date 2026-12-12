@@ -35,7 +35,8 @@ Stability - multi-pronged
    discriminator. Materials Project Pourbaix module (Persson 2012,
    Singh 2017).
 2. **S-number** - Cherevko-Mayrhofer 2018 operando dissolution metric;
-   the experimental gold standard. Most candidates < 10⁴; IrO₂ ≈ 10⁶.
+   the experimental standard for dissolution stability. The scoring
+   bracket [10³, 10⁷] is a design choice meant to span reported values.
 3. **Critical-mineral guard** - soft penalty on US-2025-critical elements
    (Ir, Ru, Pt). Set ``fails_score=0.0`` for strict PGM-free screens.
 
