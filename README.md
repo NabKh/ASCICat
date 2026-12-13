@@ -32,8 +32,6 @@ bimetallics in Oguz et al., *ACS Catal.* **15**, 19461 (2025),
 doi:10.1021/acscatal.5c04967, and generalises it to any reaction and to
 computed or measured descriptors.
 
-> **Version 1.0.0**: first release, accompanying the research article.
-
 ---
 
 ## What ASCICat does
