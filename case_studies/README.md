@@ -21,7 +21,7 @@ Equal pillar weights (1/3 each) in all four.
 | CS | Point |
 |---|---|
 | CS1 | The data of Oguz et al. (2025) scored with ASCICat: the four candidates highlighted in that paper (Fe₂Sb₄, Cu₆Sb₂, Cu₆Sn₂, Ni₂Sb₂) remain at ranks 1, 2, 5 and 15. Scores differ from the published index because ASCICat uses fixed scoring windows and mass-weighted costs. |
-| CS2 | Same 361 surfaces, stability scored by bulk Pourbaix decomposition energy instead of surface energy: the shortlist changes (Sb₄Ru₂ and Cu₃Pt move to the top; the Sb- and Sn-rich PGM-free phases drop to ranks 25-45). |
+| CS2 | Same 361 surfaces, stability scored by bulk Pourbaix decomposition energy instead of surface energy: the shortlist changes (Cu₃Pt, Sn₂Pt₂ and Sb₂Pt₂ move to the top; the Sb- and Sn-rich PGM-free phases drop to ranks 20-38). |
 | CS3 | Same framework, three CO2RR pathways, about 56,000 OCx24 surfaces each; only the activity apex changes between pathways. |
 | CS4 | A different reaction and material class (OER oxides) on the pre-screened survivors of Tran et al. (2024): a consistency check, not a blind prediction. |
 
@@ -30,7 +30,7 @@ Equal pillar weights (1/3 each) in all four.
 | CS | Top 1 | ASCI |
 |---|---|---|
 | CS1 (surface energy) | Fe₂Sb₄ (221) | 0.869 |
-| CS2 (Pourbaix) | Sb₄Ru₂ (100) | 0.738 |
+| CS2 (Pourbaix) | Cu₃Pt (111) | 0.733 |
 | CS3-CO | CdCu | 0.910 |
 | CS3-CHO | CuZn | 0.903 |
 | CS3-COCOH | CdCu | 0.911 |
