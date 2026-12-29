@@ -18,8 +18,10 @@ pillars:
       direction: volcano
       uncertainty_column: null
       description: "CO2RR via *CO: electronic adsorption energy from OCx24 (VASP,\
-        \ RPBE). Apex -0.67 eV: CO-evolution optimum of Liu et al. (2017), as used\
-        \ by Tran & Ulissi (2018) and OCx24; \u03C3 = 0.15 eV (design choice)."
+        \ RPBE). Apex -0.67 eV: optimum of the CO-reduction volcano of Liu et al.\
+        \ (2017), converted to RPBE electronic energy by Tran & Ulissi (2018) and\
+        \ used by OCx24 to select C2+ candidates; a proxy for CO as the product;\
+        \ \u03C3 = 0.15 eV (design choice)."
       references:
       - Abed, J. et al. arXiv:2411.11783 (2024), OCx24, doi:10.48550/arXiv.2411.11783
       - Liu, X. et al. Nat. Commun. 8, 15438 (2017), doi:10.1038/ncomms15438

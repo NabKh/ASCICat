@@ -10,8 +10,10 @@ weighting, bundled USGS MCS 2025 prices).
 Activity apexes (electronic adsorption energies, gas-phase references of
 OCx24):
 
-- CO pathway: -0.67 eV on *CO, the CO-evolution optimum of Liu et al. (2017)
-  as used by Tran & Ulissi (2018) and in OCx24.
+- CO pathway: -0.67 eV on *CO, the optimum of the CO-reduction volcano of
+  Liu et al. (2017), converted to RPBE electronic energy by Tran & Ulissi
+  (2018) and used by OCx24 to select C2+ candidates; a proxy for CO as the
+  product.
 - CHO and COCOH pathways: no published optimum exists on this energy scale.
   The apex is anchored on copper, the reference catalyst for CH4 and C2
   products: the median of the OCx24 minimum adsorption energy over the nine
@@ -45,7 +47,7 @@ PATHWAYS = {
         "x_star": -0.67,
         "label": "CO2RR-CO (2e⁻ - CO production)",
         "equilibrium_potential": -0.10,
-        "apex_note": "CO-evolution optimum of Liu et al. (2017), as used by Tran & Ulissi (2018) and OCx24",
+        "apex_note": "Optimum of the CO-reduction volcano of Liu et al. (2017), converted to RPBE electronic energy by Tran & Ulissi (2018) and used by OCx24 to select C2+ candidates; a proxy for CO as the product",
         "apex_refs": (
             "Liu, X. et al. Nat. Commun. 8, 15438 (2017), doi:10.1038/ncomms15438",
             "Tran, K. & Ulissi, Z. W. Nat. Catal. 1, 696 (2018), doi:10.1038/s41929-018-0142-1",
