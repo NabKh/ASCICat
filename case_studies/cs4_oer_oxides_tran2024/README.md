@@ -31,7 +31,7 @@ Tran et al. screened **4,119 oxide materials** from OC22 through a
 multi-scale stability funnel:
 
 1. **Bulk Pourbaix stability** - Pourbaix decomposition energy E_PBX
-   at U = 1.8 V vs RHE, pH 1 and 80 °C
+   at U = 1.8 V vs SHE, pH 1 and 80 °C
 2. **Surface Pourbaix stability** - surface energy under
    electrochemical potential (pH, U dependent)
 3. **Nanoscale Pourbaix stability** - Wulff nanoparticle formation
@@ -58,7 +58,7 @@ transcribed from the SI candidate tables, with the following columns:
 | `space_group` | - | Crystal space group |
 | `n_facets` | - | Number of facets on the Wulff shape |
 | `eta_OER` | **Activity** | OER overpotential η (V) - lower = more active |
-| `E_PBX` | **Stability** | Bulk Pourbaix decomposition energy (eV/atom) as reported by Tran et al., evaluated at U = 1.8 V vs RHE, pH 1, 80 °C - lower = more stable |
+| `E_PBX` | **Stability** | Bulk Pourbaix decomposition energy (eV/atom) as reported by Tran et al., evaluated at U = 1.8 V vs SHE, pH 1, 80 °C - lower = more stable |
 | `E_hull` | (info) | Energy above convex hull (eV/atom) - metastability. **Not scored**; 3 Cmmm ruthenate rows are left blank (their source values were impossible negatives, awaiting re-transcription from the SI). |
 | `cost_USD_per_kg` | **Cost** | Material cost (USD/kg) **as reported by Tran et al. (2024)**, from commercial price websites (March 2021); the weighting basis is not stated there. ASCICat scores it as given. |
 

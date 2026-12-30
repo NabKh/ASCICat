@@ -3,9 +3,10 @@
 # Basis: USGS Mineral Commodity Summaries 2025 (MCS 2025, doi:10.3133/mcs2025),
 # which reports calendar-2024 estimates. Where MCS quotes a price per troy ounce
 # or per pound it was converted (USD/oz x 32.15 = USD/kg; USD/lb x 2.2046 =
-# USD/kg). Values were entered by hand; elements for which MCS gives no metal
-# price (Fe, Ca, Ti, Al, C, P, S, Os, Sc, Y, Hf, Zr, Li, Nb, rare earths) are
-# indicative values without a single traceable source and are marked below.
+# USD/kg). Values were entered by hand; elements for which MCS gives no
+# metal price (Fe, Mn, Sc, Y, Nb, Ta, W, Ga, Li, Os, Na, K, Ca, C, P, S, rare earths;
+# for several of these MCS quotes only an ore, oxide, concentrate or import price)
+# are indicative values without a single traceable source and are marked below.
 # These are snapshot defaults: record `snapshot` with any published analysis.
 #
 # Changes from the values in the June 2026 code (checked against MCS 2025, 2024 estimates):
@@ -14,6 +15,8 @@
 #   Pd 30000 -> 31510, Ir 160000 -> 154320, Rh 150000 -> 147890,
 #   Ru 15000 -> 14150, Ag 900 -> 891, Ni 18 -> 17, Cu 9 -> 9.5, Zn 3 -> 2.8,
 #   In 300 -> 340, Cd 4 -> 4.1.
+# Corrected against MCS 2025 (2024 estimates) on 30 Dec 2026: Ti 10 -> 13, Cr 9 -> 12,
+#   Co 33 -> 26, Zr 35 -> 25, Hf 1500 -> 4600, Al 2.5 -> 2.9, Mg 3 -> 7.7.
 
 snapshot_year: 2024
 snapshot: "USGS MCS 2025 (2024 estimates)"
@@ -22,21 +25,21 @@ basis: per kilogram of refined metal
 
 prices:
   # 3d transition metals
-  Sc: 5500
-  Ti: 10
+  Sc: 5500       # indicative, MCS quotes scandium oxide only
+  Ti: 13         # MCS: titanium sponge, 13 USD/kg
   V: 21          # MCS: 5.45 USD/lb V2O5, per kg V
-  Cr: 9
-  Mn: 2
+  Cr: 12         # MCS: chromium metal, 5.60 USD/lb
+  Mn: 2          # indicative, MCS quotes manganese ore only
   Fe: 0.5        # indicative, no MCS metal price
-  Co: 33
+  Co: 26         # MCS: 12 USD/lb (LME cash)
   Ni: 17         # MCS: 17,000 USD/t (LME)
   Cu: 9.5        # MCS: 430 c/lb
   Zn: 2.8        # MCS: 126 c/lb (LME)
 
   # 4d transition metals
-  Y: 30
-  Zr: 35
-  Nb: 30
+  Y: 30          # indicative, no MCS metal price
+  Zr: 25         # MCS: zirconium sponge, ex-works China, 25 USD/kg
+  Nb: 30         # indicative, MCS quotes ferroniobium only
   Mo: 47         # MCS: 47 USD/kg
   Ru: 14150      # MCS: 440 USD/oz
   Rh: 147890     # MCS: 4,600 USD/oz
@@ -45,9 +48,9 @@ prices:
   Cd: 4.1        # MCS: 4.1 USD/kg
 
   # 5d transition metals
-  Hf: 1500
-  Ta: 220
-  W: 30
+  Hf: 4600       # MCS: hafnium, unwrought, 4,600 USD/kg
+  Ta: 220        # indicative, MCS quotes tantalite (Ta2O5) only
+  W: 30          # indicative, MCS quotes WO3 concentrate only
   Re: 1370       # MCS: 1,370 USD/kg (pellets)
   Os: 13000      # indicative, no MCS price
   Ir: 154320     # MCS: 4,800 USD/oz
@@ -55,8 +58,8 @@ prices:
   Au: 77160      # MCS: 2,400 USD/oz
 
   # p-block (catalysis-relevant)
-  Al: 2.5
-  Ga: 350
+  Al: 2.9        # MCS: ingot, 130 c/lb
+  Ga: 350        # indicative, MCS quotes import unit values only
   Ge: 2100       # MCS: 2,100 USD/kg metal
   In: 340        # MCS: 340 USD/kg
   Sn: 31         # MCS: 1,400 c/lb (LME)
@@ -67,10 +70,10 @@ prices:
   Tl: 9500       # MCS 2026 thallium sheet: 2024 metal price
 
   # s-block (occasional)
-  Li: 30
+  Li: 30         # indicative, MCS quotes lithium carbonate only
   Na: 3
   K: 1
-  Mg: 3
+  Mg: 7.7        # MCS: U.S. spot, 3.50 USD/lb
   Ca: 0.2
 
   # main-group non-metals (for completeness)

@@ -15,9 +15,14 @@ is to show how much the shortlist depends on that choice.
 - **Pourbaix columns**: bulk Pourbaix decomposition energies computed for this
   work from Materials Project entries (`MPRester.get_pourbaix_entries`,
   `pymatgen.analysis.pourbaix_diagram.PourbaixDiagram`; Persson et al. 2012,
-  Singh et al. 2017), joined on `bulk_id`. Materials Project database release:
-  one of January to June 2026 (exact release to be recorded). Not part of the
-  Oguz et al. dataset and not yet published elsewhere.
+  Singh et al. 2017), joined on `bulk_id`, with Materials Project database
+  release v2026.09.28, pymatgen 2026.5.4 and mp-api 0.46.4. Four phases are
+  not served by this release (mp-1066232, mp-568067, mp-990532, mp-1077083)
+  and were added as Pourbaix entries built from their formation energies in
+  the Oguz et al. dataset; three of these energies equal those of current
+  Materials Project entries of the same formula (mp-1649, mp-945, mp-20714)
+  and the fourth lies within 0.007 eV/atom of mp-823. Not part of the Oguz et
+  al. dataset and not yet published elsewhere.
 
 ## Descriptors
 
@@ -36,14 +41,14 @@ exp(−max(0, ΔG_pbx)/τ) and τ = 0.05 eV/atom are design choices.
 
 | Rank | Hit (facet) | ASCI |
 |---|---|---|
-| 1 | Sb₄Ru₂ (100) | 0.738 |
-| 2 | Sb₄Ru₂ (210) | 0.737 |
-| 3 | Cu₃Pt (111) | 0.733 |
-| 4 | Sb₄Ru₂ (110) | 0.710 |
-| 5 | Sn₂Pt₂ (221) | 0.702 |
+| 1 | Cu₃Pt (111) | 0.733 |
+| 2 | Sn₂Pt₂ (221) | 0.702 |
+| 3 | Sb₂Pt₂ (210) | 0.696 |
+| 4 | Cu₃Pt (210) | 0.688 |
+| 5 | Cu₃Pt (221) | 0.682 |
 
-The PGM-free phases at the top of CS1 drop to best ranks 27 (Fe₂Sb₄), 25
-(Cu₆Sb₂), 26 (Cu₆Sn₂) and 45 (Ni₂Sb₂): with Pourbaix stability, phases that
+The PGM-free phases at the top of CS1 drop to best ranks 22 (Fe₂Sb₄), 20
+(Cu₆Sb₂), 21 (Cu₆Sn₂) and 38 (Ni₂Sb₂): with Pourbaix stability, phases that
 survive acid at HER potentials rise even though their cost score is low.
 
 ## References

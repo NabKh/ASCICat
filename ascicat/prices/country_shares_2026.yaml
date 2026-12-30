@@ -219,3 +219,118 @@ shares:
     United States: 7
     Israel: 2
     Other: 4
+
+  # Added 30 Dec 2026 from the MCS 2025 world production tables (2024 estimates),
+  # shares in percent of the listed total. Tl has no MCS country table (producers
+  # withhold data), so Tl has no HHI.
+  Ag:   # MCS 2025, mine production 2024e
+    Mexico: 25.0
+    China: 13.1
+    Peru: 12.3
+    Bolivia: 5.2
+    Poland: 5.2
+    Chile: 4.8
+    Russia: 4.8
+    "United States": 4.4
+    Australia: 4.0
+    Kazakhstan: 4.0
+    Argentina: 3.2
+    India: 3.2
+    Sweden: 1.6
+    Canada: 1.2
+    Other: 8.3
+  Sn:   # MCS 2025, mine production 2024e
+    China: 23.4
+    Indonesia: 16.9
+    Burma: 11.5
+    Peru: 10.5
+    Brazil: 9.8
+    "Democratic Republic of the Congo": 8.5
+    Bolivia: 7.1
+    Australia: 3.4
+    Nigeria: 2.4
+    Vietnam: 2.3
+    Rwanda: 1.2
+    Malaysia: 1.0
+    Russia: 1.0
+    Laos: 0.5
+    Other: 0.6
+  Zn:   # MCS 2025, mine production 2024e
+    China: 33.4
+    Peru: 10.9
+    Australia: 9.2
+    India: 7.2
+    "United States": 6.3
+    Mexico: 5.9
+    Bolivia: 4.3
+    Kazakhstan: 3.1
+    Russia: 2.6
+    Sweden: 2.0
+    "South Africa": 1.0
+    Other: 14.2
+  Cd:   # MCS 2025, refinery production 2024e
+    China: 39.3
+    "South Korea": 19.0
+    Canada: 7.2
+    Japan: 7.2
+    Mexico: 5.1
+    Kazakhstan: 4.2
+    Australia: 3.8
+    Russia: 3.4
+    Peru: 2.6
+    Netherlands: 1.7
+    Norway: 1.5
+    "United States": 1.3
+    Bulgaria: 1.3
+    Poland: 1.1
+    Uzbekistan: 0.8
+    Germany: 0.7
+  Pb:   # MCS 2025, mine production 2024e
+    China: 43.8
+    Australia: 9.9
+    "United States": 6.9
+    Peru: 6.2
+    India: 5.1
+    Russia: 5.1
+    Mexico: 4.1
+    Sweden: 1.6
+    Turkey: 1.6
+    Bolivia: 1.4
+    Iran: 1.4
+    Tajikistan: 0.9
+    Other: 12.0
+  Cr:   # MCS 2025, mine, chromite production 2024e
+    "South Africa": 44.8
+    Turkey: 17.1
+    Kazakhstan: 13.9
+    India: 8.7
+    Finland: 4.1
+    Brazil: 3.0
+    Zimbabwe: 2.3
+    Other: 6.2
+  Hg:   # MCS 2025, mine production 2024e
+    China: 86.4
+    Tajikistan: 8.6
+    Peru: 2.6
+    Norway: 1.7
+    Kyrgyzstan: 0.5
+    Morocco: 0.2
+  S:   # MCS 2025, production in all forms 2024e
+    China: 22.3
+    "United States": 9.6
+    Russia: 8.8
+    "Saudi Arabia": 8.8
+    "United Arab Emirates": 7.0
+    Kazakhstan: 6.0
+    Canada: 5.9
+    India: 4.3
+    Japan: 3.6
+    "South Korea": 3.6
+    Qatar: 3.6
+    Iran: 2.3
+    Chile: 1.5
+    Kuwait: 1.5
+    Poland: 1.3
+    Australia: 1.1
+    Turkmenistan: 1.1
+    Other: 7.5

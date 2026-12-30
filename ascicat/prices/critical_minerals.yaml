@@ -72,3 +72,9 @@ elements:
   # Non-metals present in the price table
   C:  { us_critical_2025: true,  eu_crm_2023: true }   # graphite (US), natural graphite (EU)
   P:  { us_critical_2025: true,  eu_crm_2023: true }   # phosphate (US), phosphate rock and phosphorus (EU)
+
+  # Added 30 Dec 2026: on neither the U.S. 2025 list (90 FR 50494) nor the EU 2023 list
+  Cd: { us_critical_2025: false, eu_crm_2023: false }
+  Hg: { us_critical_2025: false, eu_crm_2023: false }
+  Tl: { us_critical_2025: false, eu_crm_2023: false }
+  S:  { us_critical_2025: false, eu_crm_2023: false }

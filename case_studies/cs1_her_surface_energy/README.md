@@ -11,8 +11,10 @@ generalises was first applied.
 - **File**: `data/her_dataset.csv`, 361 surfaces.
 - **Source**: Oguz, Khossossi, Brunacci, Bucak, Er, *ACS Catal.* **15**, 19461
   (2025), doi:10.1021/acscatal.5c04967.
-- **Level of theory**: VASP, RPBE, AdsorbML pipeline with EquiformerV2 and DFT
-  validation; ΔE_H is the electronic adsorption energy (no ZPE or entropy terms).
+- **Level of theory**: VASP, RPBE. ΔE_H is the electronic adsorption energy (no
+  ZPE or entropy terms) from full DFT relaxations of the surfaces whose
+  single-point energy after an EquiformerV2 relaxation lay within −0.40 to
+  −0.10 eV (Oguz et al., Section 3.5); the set is preselected for activity.
 - **Composition space**: bimetallics of 14 elements (Co, Cu, Fe, Ir, Mn, Mo,
   Nb, Ni, Pt, Ru, Sb, Sn, Ta, Ti); the set contains no pure Pt.
 

@@ -58,8 +58,8 @@ pillars:
       direction: lower_better
       uncertainty_column: null
       description: 'Material cost in USD per kg: mass-fraction-weighted element prices
-        (bundled USGS MCS 2025 snapshot) for the surface composition; log-normalised
-        on [$0.5, $200 000]/kg (design choice).'
+        (bundled USGS MCS 2025 snapshot) for the material composition (OCx24 slab_comp);
+        log-normalised on [$0.5, $200 000]/kg (design choice).'
       references:
       - USGS Mineral Commodity Summaries 2025, doi:10.3133/mcs2025
     aggregator: weighted_sum

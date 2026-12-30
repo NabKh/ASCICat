@@ -21,8 +21,8 @@ Columns:
                       ruthenate rows are blank: their source values were
                       impossible (negative) and await re-transcription.
   cost_USD_per_kg   – composition-weighted elemental cost (USD/kg) AS REPORTED
-                      IN the Tran et al. (2024) screening (their USGS-priced
-                      cost screen). This column is EXTERNAL input data, like
+                      IN the Tran et al. (2024) screening (prices as of March
+                      2021, their refs 6-8). This column is EXTERNAL input data, like
                       eta_OER and E_PBX; it is NOT recomputed by ASCICat's
                       bundled price engine (which does not cover every element
                       here, e.g. Hg/Se/Tl). ASCICat scores this column; it does

@@ -76,7 +76,8 @@ def default_config() -> ReactionConfig:
             "ΔG_CO* (or ΔE_CO*; gas-phase CO ref, more negative = stronger) - "
             "Peterson-Nørskov 2012 CO2RR descriptor. Apex −0.4 eV (weak-binding "
             "side): Ag, Au desorb CO; stronger binders go to deeper reduction "
-            "(Cu) or poison (Pt). Cu's optimum is more negative - see co2rr_ch4/c2."
+            "(Cu) or poison (Pt). Cu's optimum is more negative - see co2rr_ch4/c2. "
+            "Apex and width are design choices, not values from a published table."
         ),
         references=(
             "Peterson, A. A. & Nørskov, J. K. JPCL 3, 251 (2012), DOI 10.1021/jz201461p",

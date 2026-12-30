@@ -10,7 +10,7 @@ What it does
    as ``Cost_Oguz2025`` (atom-fraction-weighted spot prices of 22 April 2025)
    and writes ``Cost`` = mass-fraction-weighted price of the composition in
    ``symbol`` from the bundled USGS MCS 2025 price table.
-2. CO2RR case study (CS3): writes ``Cost`` the same way from the surface
+2. CO2RR case study (CS3): writes ``Cost`` the same way from the material
    composition in ``slab_comp`` (OCx24 ``Element-fraction`` notation).
 
 Adsorption energies, surface or cleavage energies and Pourbaix energies are
