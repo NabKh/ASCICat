@@ -18,10 +18,11 @@ pillars:
       direction: volcano
       uncertainty_column: null
       description: "CO2RR via *CO: electronic adsorption energy from OCx24 (VASP,\
-        \ RPBE). Apex -0.67 eV: optimum of the CO-reduction volcano of Liu et al.\
+        \ RPBE). Apex -0.67 eV: Optimum of the CO-reduction volcano of Liu et al.\
         \ (2017), converted to RPBE electronic energy by Tran & Ulissi (2018) and\
-        \ used by OCx24 to select C2+ candidates; a proxy for CO as the product;\
-        \ \u03C3 = 0.15 eV (design choice)."
+        \ used by OCx24 to select C2+ candidates; it describes the CO binding suited\
+        \ to the further reduction of CO, not the release of CO as a product; \u03C3\
+        \ = 0.15 eV (design choice)."
       references:
       - Abed, J. et al. arXiv:2411.11783 (2024), OCx24, doi:10.48550/arXiv.2411.11783
       - Liu, X. et al. Nat. Commun. 8, 15438 (2017), doi:10.1038/ncomms15438
@@ -62,8 +63,8 @@ pillars:
       direction: lower_better
       uncertainty_column: null
       description: 'Material cost in USD per kg: mass-fraction-weighted element prices
-        (bundled USGS MCS 2025 snapshot) for the surface composition; log-normalised
-        on [$0.5, $200 000]/kg (design choice).'
+        (bundled USGS MCS 2025 snapshot) for the material composition (OCx24 slab_comp);
+        log-normalised on [$0.5, $200 000]/kg (design choice).'
       references:
       - USGS Mineral Commodity Summaries 2025, doi:10.3133/mcs2025
     aggregator: weighted_sum
@@ -74,7 +75,7 @@ default_weights:
 - 0.3333333333333333
 - 0.3333333333333333
 - 0.3333333333333333
-description: "CO2RR-CO (2e\u207B - CO production)"
+description: CO2RR via *CO (CO binding of the CO-reduction volcano)
 references:
 - Abed, J. et al. arXiv:2411.11783 (2024), OCx24, doi:10.48550/arXiv.2411.11783
 - Nitopi, S. et al. Chem. Rev. 119, 7610 (2019), doi:10.1021/acs.chemrev.8b00705

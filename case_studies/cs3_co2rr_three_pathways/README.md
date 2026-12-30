@@ -27,7 +27,7 @@ pillars; only the activity descriptor's intermediate and apex change.
   Cu(111) 1.10, Pd(111) 1.11, Ag and Au about 0.6-0.7, the magnitudes of metal
   surface energies in J/m² (in eV/Å² they would be 16 times too large). In each pathway file `DFT_ads_E` holds the energy of that
   pathway's intermediate.
-- **Computed here**: `Cost`, mass-fraction-weighted price of the surface
+- **Computed here**: `Cost`, mass-fraction-weighted price of the material
   composition `slab_comp` from the bundled USGS MCS 2025 table
   (`../prepare_inputs.py`).
 
@@ -35,7 +35,7 @@ pillars; only the activity descriptor's intermediate and apex change.
 
 | Pathway | Intermediate | x★ (eV) | Source |
 |---|---|---|---|
-| CO (2e⁻) | *CO | −0.67 | Optimum of the CO-reduction volcano of Liu et al. (2017), converted to RPBE electronic energy by Tran & Ulissi (2018) and used by OCx24 to select C2+ candidates; a proxy for CO as the product |
+| CO (2e⁻) | *CO | −0.67 | Optimum of the CO-reduction volcano of Liu et al. (2017), converted to RPBE electronic energy by Tran & Ulissi (2018) and used by OCx24 to select C2+ candidates; it describes the CO binding suited to the further reduction of CO, not the release of CO as a product |
 | CH₄ (8e⁻) | *CHO | −0.22 | Median over the nine facets of fcc Cu (mp-30) in OCx24 (design rule) |
 | C₂ (12e⁻) | *COCOH | −0.42 | Median over the nine facets of fcc Cu (mp-30) in OCx24 (design rule) |
 

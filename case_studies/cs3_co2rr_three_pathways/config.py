@@ -12,7 +12,8 @@ OCx24):
 
 - CO pathway: -0.67 eV on *CO, the optimum of the CO-reduction volcano of
   Liu et al. (2017), converted to RPBE electronic energy by Tran & Ulissi
-  (2018) and used by OCx24 to select C2+ candidates; a proxy for CO as the
+  (2018) and used by OCx24 to select C2+ candidates. It describes the CO
+  binding suited to the further reduction of CO, not the release of CO as a
   product.
 - CHO and COCOH pathways: no published optimum exists on this energy scale.
   The apex is anchored on copper, the reference catalyst for CH4 and C2
@@ -45,9 +46,9 @@ OCX24_REF = "Abed, J. et al. arXiv:2411.11783 (2024), OCx24, doi:10.48550/arXiv.
 PATHWAYS = {
     "CO": {
         "x_star": -0.67,
-        "label": "CO2RR-CO (2e⁻ - CO production)",
+        "label": "CO2RR via *CO (CO binding of the CO-reduction volcano)",
         "equilibrium_potential": -0.10,
-        "apex_note": "Optimum of the CO-reduction volcano of Liu et al. (2017), converted to RPBE electronic energy by Tran & Ulissi (2018) and used by OCx24 to select C2+ candidates; a proxy for CO as the product",
+        "apex_note": "Optimum of the CO-reduction volcano of Liu et al. (2017), converted to RPBE electronic energy by Tran & Ulissi (2018) and used by OCx24 to select C2+ candidates; it describes the CO binding suited to the further reduction of CO, not the release of CO as a product",
         "apex_refs": (
             "Liu, X. et al. Nat. Commun. 8, 15438 (2017), doi:10.1038/ncomms15438",
             "Tran, K. & Ulissi, Z. W. Nat. Catal. 1, 696 (2018), doi:10.1038/s41929-018-0142-1",
@@ -112,8 +113,8 @@ def build_config(pathway: str) -> ReactionConfig:
         direction="lower_better",
         description=(
             "Material cost in USD per kg: mass-fraction-weighted element "
-            "prices (bundled USGS MCS 2025 snapshot) for the surface "
-            "composition; log-normalised on [$0.5, $200 000]/kg (design choice)."
+            "prices (bundled USGS MCS 2025 snapshot) for the material "
+            "composition (OCx24 slab_comp); log-normalised on [$0.5, $200 000]/kg (design choice)."
         ),
         references=("USGS Mineral Commodity Summaries 2025, doi:10.3133/mcs2025",),
     )

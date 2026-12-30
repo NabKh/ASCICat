@@ -55,7 +55,7 @@ def build_config() -> ReactionConfig:
         direction="lower_better",
         description=(
             "Bulk Pourbaix decomposition energy as reported by Tran et al. "
-            "(2024), evaluated at U = 1.8 V vs RHE, pH 1 and 80 °C. "
+            "(2024), evaluated at U = 1.8 V vs SHE, pH 1 and 80 °C. "
             "E_PBX = 0 means the material sits on the Pourbaix hull. "
             "Tran et al. call E_PBX ≤ 0.5 eV/atom bulk-stable and identify "
             "the rest of their candidates as nanoscale-stabilised. Linear "
@@ -91,7 +91,7 @@ def build_config() -> ReactionConfig:
         pathway="acid",
         equilibrium_potential=1.23,
         operating_conditions={
-            "U_op_V_RHE": 1.8,
+            "U_op_V_SHE": 1.8,
             "pH_op": 1.0,
             "T_K": 353.15,
         },
