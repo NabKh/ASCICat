@@ -2,9 +2,14 @@
 #
 # Intended source: USGS Mineral Commodity Summaries 2025 (2024 estimates).
 # Entries flagged `_estimated: true` have no MCS country table (Os, Rh, Ir, Ru,
-# Ge, Nd, Dy, Tb) and are estimates. Entries flagged `_not_mcs2025: true` were
-# found to differ from MCS 2025 by several percentage points (older-year data).
-# Values were entered by hand (fetch_usgs.py is a stub). Non-numeric keys are
+# Ge, Nd, Dy, Tb) and are estimates. Entries whose comment cites MCS 2025 are
+# computed from its world production table (2024 estimates), in
+# percent of the sum of the listed rows, "Other" being MCS "Other countries":
+# mine production where MCS gives it, refinery production for Bi, Cd and In,
+# and smelter production for Mg (Magnesium Metal chapter). W, Nb and Ga are
+# older entries rounded to whole percent; their "Other" includes some
+# producers that MCS 2025 lists by name. Values were entered by hand
+# (fetch_usgs.py is a stub). Non-numeric keys are
 # ignored by the HHI calculation.
 #
 # Each element's shares should sum to ~100. The HHI computer normalises if not.
@@ -14,22 +19,20 @@ unit: percent
 
 shares:
   # Platinum-group metals - South-Africa-dominated
-  Pt:
-    South Africa: 71
-    Russia: 11
-    Zimbabwe: 8
-    Canada: 4
-    United States: 3
-    Other: 3
-    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
-  Pd:
-    Russia: 38
-    South Africa: 37
-    Canada: 9
-    United States: 7
-    Zimbabwe: 4
-    Other: 5
-    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
+  Pt:   # MCS 2025 p137, mine production, 2024e
+    "South Africa": 71.1
+    Zimbabwe: 11.3
+    Russia: 10.7
+    Canada: 3.1
+    "United States": 1.2
+    Other: 2.7
+  Pd:   # MCS 2025 p137, mine production, 2024e
+    Russia: 39.6
+    "South Africa": 38.1
+    Canada: 7.9
+    Zimbabwe: 7.9
+    "United States": 4.2
+    Other: 2.2
   Rh:
     South Africa: 81
     Russia: 11
@@ -59,87 +62,130 @@ shares:
     _estimated: true
 
   # Battery / catalysis transition metals
-  Co:
-    Democratic Republic of the Congo: 70
-    Indonesia: 10
-    Russia: 5
-    Australia: 4
-    Canada: 4
-    Other: 7
-    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
-  Ni:
-    Indonesia: 50
-    Philippines: 13
-    Russia: 9
-    New Caledonia: 6
-    Australia: 6
-    Canada: 5
-    Other: 11
-    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
-  Cu:
-    Chile: 25
-    Peru: 11
-    China: 9
-    Democratic Republic of the Congo: 9
-    United States: 6
-    Russia: 4
-    Australia: 4
-    Mexico: 3
-    Other: 29
-  Mn:
-    South Africa: 36
-    Gabon: 18
-    Australia: 13
-    China: 7
-    Other: 26
+  Co:   # MCS 2025 p63, mine production, cobalt content, 2024e
+    "Democratic Republic of the Congo": 76.3
+    Indonesia: 9.7
+    Russia: 3.0
+    Canada: 1.6
+    Philippines: 1.3
+    Australia: 1.2
+    Cuba: 1.2
+    "Papua New Guinea": 1.0
+    Turkey: 0.9
+    Madagascar: 0.9
+    "New Caledonia": 0.5
+    "United States": 0.1
+    Other: 2.2
+  Ni:   # MCS 2025 p125, mine production, nickel content, 2024e
+    Indonesia: 60.2
+    Philippines: 9.0
+    Russia: 5.7
+    Canada: 5.2
+    China: 3.3
+    Australia: 3.0
+    "New Caledonia": 3.0
+    Brazil: 2.1
+    "United States": 0.2
+    Other: 8.2
+  Cu:   # MCS 2025 p65, mine production, copper content, 2024e
+    Chile: 23.4
+    "Democratic Republic of the Congo": 14.6
+    Peru: 11.5
+    China: 8.0
+    "United States": 4.9
+    Indonesia: 4.9
+    Russia: 4.1
+    Australia: 3.5
+    Kazakhstan: 3.3
+    Mexico: 3.1
+    Zambia: 3.0
+    Canada: 2.0
+    Poland: 1.8
+    India: 0.1
+    Other: 11.9
+  Mn:   # MCS 2025 p117, mine production, manganese content, 2024e
+    "South Africa": 37.3
+    Gabon: 23.2
+    Australia: 14.1
+    Ghana: 4.1
+    India: 4.0
+    China: 3.9
+    Brazil: 3.0
+    Malaysia: 2.1
+    "Cote d'Ivoire": 1.8
+    Other: 6.5
 
   # Refractory / specialty
-  Mo:
-    China: 38
-    Chile: 22
-    United States: 14
-    Peru: 12
-    Mexico: 6
-    Other: 8
-    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
+  Mo:   # MCS 2025 p123, mine production, molybdenum content, 2024e
+    China: 41.7
+    Peru: 15.6
+    Chile: 14.4
+    "United States": 12.5
+    Mexico: 6.4
+    Armenia: 3.0
+    Kazakhstan: 1.5
+    Mongolia: 1.2
+    Iran: 1.1
+    Russia: 0.6
+    Uzbekistan: 0.6
+    Canada: 0.5
+    Australia: 0.4
+    "North Korea": 0.3
+    "South Korea": 0.1
   W:
     China: 81
     Vietnam: 4
     Russia: 2
     North Korea: 2
     Other: 11
-  V:
-    China: 70
-    Russia: 18
-    South Africa: 6
-    Brazil: 4
-    Other: 2
-  Ti:
-    China: 32
-    Australia: 17
-    Mozambique: 10
-    South Africa: 9
-    Other: 32
+  V:   # MCS 2025 p193, mine production, vanadium content, 2024e
+    China: 67.3
+    Russia: 20.2
+    "South Africa": 7.7
+    Brazil: 4.8
+  Ti:   # MCS 2025 p189, mine production, ilmenite + rutile, TiO2 content, 2024e
+    China: 35.3
+    Mozambique: 20.4
+    "South Africa": 15.0
+    Australia: 6.4
+    Norway: 3.8
+    Canada: 3.7
+    Senegal: 3.2
+    Madagascar: 2.6
+    India: 2.4
+    Ukraine: 1.4
+    "United States": 1.1
+    "Sierra Leone": 0.6
+    Kenya: 0.4
+    Other: 3.7
   Nb:
     Brazil: 92
     Canada: 7
     Other: 1
-  Ta:
-    Democratic Republic of the Congo: 38
-    Brazil: 17
-    Rwanda: 14
-    Nigeria: 7
-    China: 7
-    Other: 17
-    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
+  Ta:   # MCS 2025 p177, mine production, tantalum content, 2024e
+    "Democratic Republic of the Congo": 42.2
+    Nigeria: 18.7
+    Rwanda: 16.8
+    Brazil: 10.1
+    China: 3.6
+    Mozambique: 2.6
+    Australia: 2.5
+    Ethiopia: 1.9
+    Russia: 1.4
+    Bolivia: 0.1
+    Burundi: 0.1
 
   # Battery
-  Li:
-    Australia: 47
-    Chile: 22
-    China: 18
-    Argentina: 5
-    Other: 8
+  Li:   # MCS 2025 p111, mine production, lithium content; US withheld, 2024e
+    Australia: 37.4
+    Chile: 20.8
+    China: 17.4
+    Zimbabwe: 9.3
+    Argentina: 7.6
+    Brazil: 4.2
+    Canada: 1.8
+    Namibia: 1.1
+    Portugal: 0.2
 
   # Critical p-block / minor metals
   Ga:
@@ -152,49 +198,94 @@ shares:
     United States: 6
     Other: 7
     _estimated: true   # MCS 2025 has no country table for this element
-  In:
-    China: 56
-    South Korea: 20
-    Japan: 10
-    Canada: 5
-    Other: 9
-    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
-  Bi:
-    China: 76
-    Laos: 8
-    South Korea: 5
-    Mexico: 4
-    Other: 7
-  Sb:
-    China: 52
-    Tajikistan: 23
-    Russia: 6
-    Burma: 5
-    Other: 14
-    _not_mcs2025: true   # shares differ from MCS 2025 (2024e); older-year data, to be updated
+  In:   # MCS 2025 p91, refinery production (MCS gives no mine table), 2024e
+    China: 70.6
+    "South Korea": 16.7
+    Japan: 5.6
+    Canada: 3.2
+    France: 1.9
+    Belgium: 0.9
+    Russia: 0.9
+    Uzbekistan: 0.1
+  Bi:   # MCS 2025 p47, refinery production (MCS gives no mine table), 2024e
+    China: 81.8
+    Laos: 6.9
+    "South Korea": 6.3
+    Japan: 3.1
+    Kazakhstan: 1.1
+    Bolivia: 0.4
+    Bulgaria: 0.3
+  Sb:   # MCS 2025 p35, mine production, antimony content, 2024e
+    China: 57.7
+    Tajikistan: 16.4
+    Russia: 12.5
+    Burma: 4.3
+    Bolivia: 3.6
+    Australia: 1.9
+    Turkey: 1.5
+    Mexico: 0.8
+    Iran: 0.5
+    Vietnam: 0.3
+    Pakistan: 0.2
+    Laos: 0.2
+    Guatemala: 0.0
+    Kazakhstan: 0.0
+    Kyrgyzstan: 0.0
 
   # Bulk metals - diversified, low concentration
-  Fe:
-    Australia: 36
-    Brazil: 17
-    China: 13
-    India: 10
-    Russia: 4
-    Other: 20
-  Al:  # bauxite production
-    Australia: 27
-    Guinea: 22
-    China: 17
-    Brazil: 10
-    Indonesia: 7
-    Other: 17
-  Au:
-    China: 11
-    Russia: 11
-    Australia: 10
-    United States: 9
-    Canada: 6
-    Other: 53
+  Fe:   # MCS 2025 p101, iron ore mine production, iron content, 2024e
+    Australia: 37.2
+    Brazil: 18.0
+    China: 10.9
+    India: 10.9
+    Iran: 3.8
+    Russia: 3.4
+    "South Africa": 2.7
+    Canada: 2.1
+    "United States": 1.9
+    Ukraine: 1.7
+    Sweden: 1.3
+    Peru: 0.9
+    Chile: 0.7
+    Turkey: 0.7
+    Mauritania: 0.6
+    Kazakhstan: 0.6
+    Mexico: 0.3
+    Other: 2.4
+  Al:   # MCS 2025 p43, bauxite mine production, gross weight; US withheld, 2024e
+    Guinea: 28.9
+    Australia: 22.2
+    China: 20.6
+    Brazil: 7.3
+    Indonesia: 7.1
+    India: 5.6
+    Russia: 1.4
+    Jamaica: 1.4
+    "Saudi Arabia": 1.3
+    Kazakhstan: 1.1
+    Vietnam: 0.9
+    Turkey: 0.7
+    Greece: 0.3
+    Other: 1.3
+  Au:   # MCS 2025 p83, mine production, 2024e
+    China: 11.7
+    Russia: 9.5
+    Australia: 8.9
+    Canada: 6.2
+    "United States": 4.9
+    Ghana: 4.0
+    Kazakhstan: 4.0
+    Mexico: 4.0
+    Uzbekistan: 3.7
+    Indonesia: 3.1
+    Peru: 3.1
+    "South Africa": 3.1
+    Brazil: 2.2
+    Mali: 2.2
+    "Burkina Faso": 1.8
+    Colombia: 1.8
+    Tanzania: 1.8
+    Other: 24.0
 
   # Selected rare-earth elements (REEs) - China-dominated supply
   Nd:
@@ -214,11 +305,14 @@ shares:
     _estimated: true   # MCS 2025 has no country table for this element
 
   # Light s-block metals (Mg) - concentrated in China
-  Mg:
-    China: 87
-    United States: 7
-    Israel: 2
-    Other: 4
+  Mg:   # MCS 2025 p115, smelter production, Magnesium Metal chapter, 2024e
+    China: 90.9
+    Brazil: 1.9
+    Israel: 1.9
+    Kazakhstan: 1.9
+    Russia: 1.4
+    Turkey: 1.4
+    Iran: 0.5
 
   # Added 30 Dec 2026 from the MCS 2025 world production tables (2024 estimates),
   # shares in percent of the listed total. Tl has no MCS country table (producers
