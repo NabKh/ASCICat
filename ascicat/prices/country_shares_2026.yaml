@@ -6,9 +6,8 @@
 # computed from its world production table (2024 estimates), in
 # percent of the sum of the listed rows, "Other" being MCS "Other countries":
 # mine production where MCS gives it, refinery production for Bi, Cd and In,
-# and smelter production for Mg (Magnesium Metal chapter). W, Nb and Ga are
-# older entries rounded to whole percent; their "Other" includes some
-# producers that MCS 2025 lists by name. Values were entered by hand
+# primary (low-purity) production for Ga, and smelter production for Mg
+# (Magnesium Metal chapter). Values were entered by hand
 # (fetch_usgs.py is a stub). Non-numeric keys are
 # ignored by the HHI calculation.
 #
@@ -132,12 +131,18 @@ shares:
     Australia: 0.4
     "North Korea": 0.3
     "South Korea": 0.1
-  W:
-    China: 81
-    Vietnam: 4
-    Russia: 2
-    North Korea: 2
-    Other: 11
+  W:   # MCS 2025 p191, mine production, tungsten content, 2024e
+    China: 82.3
+    Vietnam: 4.2
+    Russia: 2.5
+    "North Korea": 2.1
+    Bolivia: 2.0
+    Rwanda: 1.5
+    Australia: 1.2
+    Austria: 1.0
+    Spain: 0.9
+    Portugal: 0.6
+    Other: 1.8
   V:   # MCS 2025 p193, mine production, vanadium content, 2024e
     China: 67.3
     Russia: 20.2
@@ -158,10 +163,13 @@ shares:
     "Sierra Leone": 0.6
     Kenya: 0.4
     Other: 3.7
-  Nb:
-    Brazil: 92
-    Canada: 7
-    Other: 1
+  Nb:   # MCS 2025 p127, mine production, niobium content, 2024e
+    Brazil: 92.2
+    Canada: 6.5
+    "Democratic Republic of the Congo": 0.6
+    Russia: 0.3
+    Rwanda: 0.2
+    Other: 0.1
   Ta:   # MCS 2025 p177, mine production, tantalum content, 2024e
     "Democratic Republic of the Congo": 42.2
     Nigeria: 18.7
@@ -188,10 +196,11 @@ shares:
     Portugal: 0.2
 
   # Critical p-block / minor metals
-  Ga:
-    China: 98
-    Russia: 1
-    Other: 1
+  Ga:   # MCS 2025 p75, primary low-purity production (MCS gives no mine table), 2024e
+    China: 98.4
+    Russia: 0.8
+    Japan: 0.4
+    "South Korea": 0.4
   Ge:
     China: 60
     Russia: 27
